@@ -2,7 +2,7 @@
 
 The web client of **MiasoftNanus PhoneBook**, a corporate phone book (directory). It is a responsive
 **Angular 22** single-page application styled with **Angular Material 3** that consumes the
-[MiasoftNanus PhoneBook Backend](../MiasoftNanusPhoneBook.Backend) REST API.
+[MiasoftNanus PhoneBook Backend](https://github.com/mabalderramav/MiasoftNanusPhoneBook.Backend) REST API.
 
 It lets administrators browse the directory of people (agenda) and manage the catalogs behind it: where
 people sit (locations, work areas, workstations) and the users and profiles that administer the directory.
@@ -160,7 +160,7 @@ field names and types (also browsable at `/scalar`).
 
 - [Node.js](https://nodejs.org/) (current release) and npm
 - Angular CLI (optional, otherwise use `npx ng`): `npm install -g @angular/cli`
-- The [backend](../MiasoftNanusPhoneBook.Backend) running with the `Development` profile on
+- The [backend](https://github.com/mabalderramav/MiasoftNanusPhoneBook.Backend) running with the `Development` profile on
   `http://localhost:5300`. Its CORS policy allows `http://localhost:4200`.
 
 ### Install and run
