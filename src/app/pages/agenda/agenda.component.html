@@ -1,1 +1,141 @@
-<p>agenda works!</p>
+<app-page-header
+  crumb="Directory"
+  title="Agenda"
+  description="Find a colleague and call them directly."
+  actionLabel="New contact"
+  (action)="openNew()" />
+
+<div class="pb-toolbar">
+  <app-search-field [(query)]="query" placeholder="Search name, extension, workstation…" />
+  <span class="pb-count">{{ $filtered().length }} of {{ $countText() }}</span>
+  <span class="pb-spacer"></span>
+  @if (!$isPhone()) {
+    <mat-button-toggle-group
+      hideSingleSelectionIndicator
+      aria-label="Layout"
+      [value]="$view()"
+      (change)="setView($event.value)">
+      <mat-button-toggle value="cards"><mat-icon>grid_view</mat-icon> Cards</mat-button-toggle>
+      <mat-button-toggle value="table"><mat-icon>table_rows</mat-icon> Table</mat-button-toggle>
+    </mat-button-toggle-group>
+  }
+</div>
+
+<mat-chip-listbox class="chips" aria-label="Quick filters" [value]="$chip()" (change)="setChip($event.value)">
+  <mat-chip-option [value]="ALL">All</mat-chip-option>
+  <mat-chip-option [value]="ENABLED">Enabled</mat-chip-option>
+  @for (location of locations.$items(); track location.id) {
+    <mat-chip-option [value]="location.id">{{ location.code }}</mat-chip-option>
+  }
+</mat-chip-listbox>
+
+@if ($isPhone() || $view() === 'cards') {
+  @if (store.$loading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading" />
+  }
+  @if (store.$error(); as error) {
+    <div class="error" role="alert">
+      <mat-icon>error</mat-icon>
+      <span>{{ error }}</span>
+      <button matButton type="button" (click)="store.reload()">Retry</button>
+    </div>
+  }
+  @if (!store.$loading() && !$filtered().length) {
+    <p class="empty">{{ store.$count() ? 'No contacts match the current filters.' : 'No contacts yet.' }}</p>
+  }
+}
+
+@if ($isPhone()) {
+  <ul class="phone-list" aria-label="Contacts">
+    @for (entry of $filtered(); track entry.id) {
+      <li>
+        <app-avatar [name]="entry.fullName" [imageUrl]="photoUrl(entry)" [size]="44" />
+        <button type="button" class="phone-main" [attr.aria-label]="'Edit ' + entry.fullName" (click)="edit(entry)">
+          <span class="phone-name">
+            {{ entry.fullName }}
+            @if (!entry.enabled) {
+              <span class="status">Disabled</span>
+            }
+          </span>
+          <span class="phone-sub">{{ entry.workstation?.name }} · {{ entry.location?.code }}</span>
+          @if (entry.internal) {
+            <span class="mono">Ext. {{ entry.internal }}</span>
+          }
+        </button>
+        @if (callHref(entry); as href) {
+          <a matIconButton [href]="href" [attr.aria-label]="'Call ' + entry.fullName">
+            <mat-icon>call</mat-icon>
+          </a>
+        }
+      </li>
+    }
+  </ul>
+} @else if ($view() === 'cards') {
+  <div class="cards">
+    @for (entry of $filtered(); track entry.id) {
+      <mat-card appearance="outlined" class="card">
+        <div class="card-head">
+          <app-avatar [name]="entry.fullName" [imageUrl]="photoUrl(entry)" [size]="48" />
+          <div class="card-title">
+            <h2>{{ entry.fullName }}</h2>
+            <div class="card-role">{{ entry.workstation?.name }}</div>
+          </div>
+          <span class="status" [class.on]="entry.enabled">
+            <span class="dot" aria-hidden="true"></span>{{ entry.enabled ? 'Enabled' : 'Disabled' }}
+          </span>
+        </div>
+        <div class="card-tags">
+          <span class="code">{{ entry.code }}</span>
+          @if (entry.location) {
+            <span class="tag"><mat-icon class="small-icon" aria-hidden="true">location_on</mat-icon>{{ entry.location.code }}</span>
+          }
+          @if (workAreaCode(entry); as area) {
+            <span class="tag">{{ area }}</span>
+          }
+        </div>
+        <dl class="lines">
+          <dt>Direct line</dt>
+          <dd><ng-container *ngTemplateOutlet="phone; context: { $implicit: entry.directLine }" /></dd>
+          <dt>Internal</dt>
+          <dd class="mono">{{ entry.internal || '—' }}</dd>
+          <dt>Corporate</dt>
+          <dd><ng-container *ngTemplateOutlet="phone; context: { $implicit: entry.corporate }" /></dd>
+          <dt>Direct access</dt>
+          <dd class="mono">{{ entry.directAccess || '—' }}</dd>
+        </dl>
+        <div class="card-foot">
+          <a class="mail" [href]="'mailto:' + entry.email">
+            <mat-icon class="small-icon" aria-hidden="true">mail</mat-icon><span>{{ entry.email }}</span>
+          </a>
+          <button matIconButton type="button" [attr.aria-label]="'Edit ' + entry.fullName" (click)="edit(entry)">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button matIconButton type="button" [attr.aria-label]="'Delete ' + entry.fullName" (click)="remove(entry)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      </mat-card>
+    }
+  </div>
+} @else {
+  <app-data-table
+    label="Agenda"
+    [rows]="$chipFiltered()"
+    [columns]="columns"
+    [filter]="query()"
+    [loading]="store.$loading()"
+    [error]="store.$error()"
+    [rowLabel]="rowLabel"
+    [minWidth]="1280"
+    (edit)="edit($event)"
+    (remove)="remove($event)"
+    (retry)="store.reload()" />
+}
+
+<ng-template #phone let-number>
+  @if (telHref(number); as href) {
+    <a class="mono" [href]="href">{{ number }}</a>
+  } @else {
+    <span class="mono">{{ number || '—' }}</span>
+  }
+</ng-template>

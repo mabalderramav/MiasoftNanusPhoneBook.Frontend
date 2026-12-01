@@ -1,0 +1,55 @@
+<mat-toolbar class="app-bar">
+  <button matIconButton type="button" aria-label="Toggle navigation menu" [attr.aria-expanded]="$navOpen()" (click)="toggleNav()">
+    <mat-icon>menu</mat-icon>
+  </button>
+  <mat-icon class="brand-icon" aria-hidden="true">contact_phone</mat-icon>
+  <span class="brand">Phonebook</span>
+  <span class="pb-spacer"></span>
+  <mat-icon class="account" aria-hidden="true">account_circle</mat-icon>
+</mat-toolbar>
+
+<mat-sidenav-container class="container">
+  <mat-sidenav
+    class="nav"
+    [mode]="$isPhone() ? 'over' : 'side'"
+    [opened]="$navOpen()"
+    (openedChange)="$navOpen.set($event)"
+    [fixedInViewport]="$isPhone()">
+    <nav aria-label="Main">
+      <mat-nav-list>
+        <h3 matSubheader>Directory</h3>
+        @for (item of directory; track item.path) {
+          <ng-container *ngTemplateOutlet="link; context: { $implicit: item }" />
+        }
+        <mat-divider />
+        <h3 matSubheader>Catalogs</h3>
+        @for (item of catalogs; track item.path) {
+          <ng-container *ngTemplateOutlet="link; context: { $implicit: item }" />
+        }
+      </mat-nav-list>
+    </nav>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <main class="content">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>
+
+<ng-template #link let-item>
+  <a
+    mat-list-item
+    [routerLink]="item.path"
+    routerLinkActive
+    #rla="routerLinkActive"
+    [activated]="rla.isActive"
+    [attr.aria-current]="rla.isActive ? 'page' : null"
+    (click)="onNavigate()">
+    <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+    <span matListItemTitle>{{ item.label }}</span>
+    @if (item.count() > 0) {
+      <span matListItemMeta class="count">{{ item.count() }}</span>
+    }
+  </a>
+</ng-template>

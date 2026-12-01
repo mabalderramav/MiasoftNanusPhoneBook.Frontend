@@ -1,0 +1,87 @@
+<app-form-dialog-shell
+  [title]="isEdit ? 'Edit contact' : 'New contact'"
+  icon="contacts"
+  [saveLabel]="isEdit ? 'Save changes' : 'Create contact'"
+  [saving]="saving()"
+  (save)="save()">
+  <div class="form-grid">
+    <mat-form-field>
+      <mat-label>Code</mat-label>
+      <input matInput [formField]="form.code" placeholder="AG-0007" />
+      <mat-error>{{ form.code().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Full name</mat-label>
+      <input matInput [formField]="form.fullName" autocomplete="name" />
+      <mat-error>{{ form.fullName().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Email</mat-label>
+      <input matInput type="email" [formField]="form.email" autocomplete="email" />
+      <mat-error>{{ form.email().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Image path</mat-label>
+      <input matInput [formField]="form.imagePath" placeholder="/images/agenda/AG-0007.jpg" />
+    </mat-form-field>
+
+    <div class="section">Phone lines</div>
+    <mat-form-field>
+      <mat-label>Direct line</mat-label>
+      <input matInput type="tel" [formField]="form.directLine" placeholder="+591 2 244 1206" />
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Internal extension</mat-label>
+      <input matInput [formField]="form.internal" placeholder="1206" />
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Corporate mobile</mat-label>
+      <input matInput type="tel" [formField]="form.corporate" placeholder="+591 712 41206" />
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Direct access</mat-label>
+      <input matInput [formField]="form.directAccess" placeholder="*1206" />
+    </mat-form-field>
+
+    <div class="section">Assignment</div>
+    <mat-form-field>
+      <mat-label>Workstation</mat-label>
+      <mat-select [formField]="form.workstationId">
+        @for (workstation of workstations.$items(); track workstation.id) {
+          <mat-option [value]="workstation.id">{{ workstation.code }} — {{ workstation.name }}</mat-option>
+        }
+      </mat-select>
+      @if (!workstations.$count()) {
+        <mat-hint>No workstations yet. Create one first.</mat-hint>
+      }
+      <mat-error>{{ form.workstationId().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Location</mat-label>
+      <mat-select [formField]="form.locationId">
+        @for (location of locations.$items(); track location.id) {
+          <mat-option [value]="location.id">{{ location.code }} — {{ location.description }}</mat-option>
+        }
+      </mat-select>
+      @if (!locations.$count()) {
+        <mat-hint>No locations yet. Create one first.</mat-hint>
+      }
+      <mat-error>{{ form.locationId().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Registered by</mat-label>
+      <mat-select [formField]="form.userIdCreated">
+        @for (user of users.$items(); track user.id) {
+          <mat-option [value]="user.id">{{ user.userName }} ({{ user.firstName }} {{ user.lastName }})</mat-option>
+        }
+      </mat-select>
+      @if (!users.$count()) {
+        <mat-hint>No users yet. Create one first.</mat-hint>
+      }
+      <mat-error>{{ form.userIdCreated().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+    <div class="toggle-row">
+      <mat-slide-toggle [formField]="form.enabled">Enabled in directory</mat-slide-toggle>
+    </div>
+  </div>
+</app-form-dialog-shell>

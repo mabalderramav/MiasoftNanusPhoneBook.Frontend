@@ -1,30 +1,32 @@
 import { TestBed } from '@angular/core/testing';
-import { Subject } from 'rxjs';
-import { Location } from '../../model/location';
-import { LocationService } from '../../services/location.service';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { LocationComponent } from './location.component';
+import { environment } from '../../../environments/environment';
 
 describe('LocationComponent', () => {
-  it('renders locations when data arrives after the initial render', async () => {
-    const locations = new Subject<Location[]>();
+  it('renders locations from the backend in the table', async () => {
     TestBed.configureTestingModule({
       imports: [LocationComponent],
-      providers: [{ provide: LocationService, useValue: { findAll: () => locations } }],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     });
+    const http = TestBed.inject(HttpTestingController);
 
     const fixture = TestBed.createComponent(LocationComponent);
-    await fixture.whenStable();
-    const element = fixture.nativeElement as HTMLElement;
-    expect(element.querySelectorAll('li')).toHaveLength(0);
-
-    locations.next([
-      { id: '1', code: 'LPZ', description: 'La Paz' },
-      { id: '2', code: 'SCZ', description: 'Santa Cruz' },
+    fixture.detectChanges();
+    TestBed.tick();
+    http.expectOne(`${environment.HOST}/api/v1/locations`).flush([
+      { id: '1', code: 'B-N-206', description: 'Floor 2' },
+      { id: '2', code: 'B-N-506', description: 'Floor 5' },
     ]);
-    locations.complete();
     await fixture.whenStable();
 
-    expect(Array.from(element.querySelectorAll('li'), (item) => item.textContent?.trim()))
-      .toEqual(['LPZ', 'SCZ']);
+    const element = fixture.nativeElement as HTMLElement;
+    const codes = Array.from(element.querySelectorAll('tr[data-row-id] .code'), (cell) =>
+      cell.textContent?.trim(),
+    );
+    expect(codes).toEqual(['B-N-206', 'B-N-506']);
+    expect(element.textContent).toContain('2 records');
+    http.verify();
   });
 });

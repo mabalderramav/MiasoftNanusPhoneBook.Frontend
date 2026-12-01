@@ -1,0 +1,52 @@
+import { Agenda, toAgendaRequest } from './agenda';
+import { agendaSearchText, telHref } from '../pages/agenda/agenda.component';
+
+const entry: Agenda = {
+  id: 'a1',
+  code: 'AG-0001',
+  fullName: 'Ana Gutiérrez',
+  email: 'ana@example.com',
+  enabled: true,
+  imagePath: null,
+  directLine: '+591 2 244 1206',
+  internal: '1206',
+  corporate: null,
+  directAccess: '*1206',
+  workstation: { id: 'w1', code: 'WS-RRHH-01', name: 'HR Manager', description: null, workAreaId: 'wa1' },
+  location: { id: 'l1', code: 'B-N-206', description: 'Floor 2' },
+  userCreated: { id: 'u1', userName: 'mquispe', firstName: 'María', lastName: 'Quispe' },
+};
+
+describe('Agenda mapping', () => {
+  it('maps embedded relations to ids', () => {
+    expect(toAgendaRequest(entry)).toEqual({
+      code: 'AG-0001',
+      fullName: 'Ana Gutiérrez',
+      email: 'ana@example.com',
+      enabled: true,
+      imagePath: null,
+      directLine: '+591 2 244 1206',
+      internal: '1206',
+      corporate: null,
+      directAccess: '*1206',
+      workstationId: 'w1',
+      locationId: 'l1',
+      userIdCreated: 'u1',
+    });
+  });
+
+  it('builds dialable tel: links', () => {
+    expect(telHref('+591 2 244 1206')).toBe('tel:+59122441206');
+    expect(telHref('*1206')).toBe('tel:*1206');
+    expect(telHref('')).toBeNull();
+    expect(telHref(null)).toBeNull();
+  });
+
+  it('searches across name, extension, workstation and location', () => {
+    const text = agendaSearchText(entry);
+    expect(text).toContain('ana gutiérrez');
+    expect(text).toContain('1206');
+    expect(text).toContain('hr manager');
+    expect(text).toContain('b-n-206');
+  });
+});

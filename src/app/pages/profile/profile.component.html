@@ -1,1 +1,24 @@
-<p>profile works!</p>
+<app-page-header
+  crumb="Catalogs"
+  title="Profiles"
+  description="Access profiles assigned to users."
+  actionLabel="New profile"
+  (action)="openNew()" />
+
+<div class="pb-toolbar">
+  <app-search-field [(query)]="query" placeholder="Search profile or description" />
+  <span class="pb-count">{{ $countText() }}</span>
+</div>
+
+<app-data-table
+  label="Profiles"
+  [rows]="store.$items()"
+  [columns]="columns"
+  [filter]="query()"
+  [loading]="store.$loading()"
+  [error]="store.$error()"
+  [rowLabel]="rowLabel"
+  [minWidth]="560"
+  (edit)="edit($event)"
+  (remove)="remove($event)"
+  (retry)="store.reload()" />
