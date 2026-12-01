@@ -1,59 +1,244 @@
-# MiasoftNanusPhoneBookFrontend
+# MiasoftNanus PhoneBook Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.6.
+The web client of **MiasoftNanus PhoneBook**, a corporate phone book (directory). It is a responsive
+**Angular 22** single-page application styled with **Angular Material 3** that consumes the
+[MiasoftNanus PhoneBook Backend](../MiasoftNanusPhoneBook.Backend) REST API.
 
-## Development server
+It lets administrators browse the directory of people (agenda) and manage the catalogs behind it: where
+people sit (locations, work areas, workstations) and the users and profiles that administer the directory.
 
-To start a local development server, run:
+---
 
-```bash
-ng serve
+## Table of contents
+
+- [Features](#features)
+- [Tech stack](#tech-stack)
+- [Project structure](#project-structure)
+- [Architecture](#architecture)
+- [Pages and routes](#pages-and-routes)
+- [Backend contract](#backend-contract)
+- [Getting started](#getting-started)
+- [Configuration](#configuration)
+- [Scripts](#scripts)
+- [Testing](#testing)
+- [Theming and responsive design](#theming-and-responsive-design)
+- [Development workflow](#development-workflow)
+- [License](#license)
+
+---
+
+## Features
+
+- **Agenda (directory)**: contacts with phone lines (direct line, internal, corporate, direct access),
+  workstation, location and status. Card view or table view (the choice is remembered), filter chips, a
+  phone-friendly list with `tel:` / `mailto:` links, and photos or initials as avatars.
+- **Catalogs**: Locations, Profiles, Users, Work areas and Workstations.
+- **Full CRUD on every page**: searchable, sortable and paginated tables; create and edit dialogs with
+  validation; delete with confirmation; snackbar feedback.
+- **Relations as selects** populated from the backend (Workstation → Work area, User → Profile,
+  Agenda → Workstation / Location / User).
+- **Responsive shell**: top app bar and a side navigation that is docked on desktop and slides over the
+  content on phones, with record counts per menu entry.
+- **Clear loading, empty and error states**, with backend `ProblemDetails` messages shown to the user.
+
+## Tech stack
+
+| Concern         | Technology                                                                 |
+|-----------------|----------------------------------------------------------------------------|
+| Framework       | Angular 22 (standalone components, signals), TypeScript 6                  |
+| UI components   | Angular Material 3 + Angular CDK 22, Material Symbols Outlined icons       |
+| Forms           | Signal Forms (`@angular/forms/signals`)                                    |
+| Data            | `HttpClient`, `httpResource`, RxJS 7                                       |
+| Styling         | Material system tokens, Tailwind CSS 4 (PostCSS) for layout utilities      |
+| Unit tests      | Vitest through `@angular/build:unit-test` (jsdom)                          |
+| Formatting      | Prettier (`.prettierrc`), EditorConfig                                     |
+| Build           | Angular CLI 22, `@angular/build:application` (esbuild)                     |
+| Package manager | npm                                                                        |
+
+## Project structure
+
+```
+MiasoftNanusPhoneBook.Frontend/
+├── .agents/
+│   ├── features/                 # Implementation plans per ticket (MN-xxx.md)
+│   ├── promts/                   # Ticket prompts (MN-xxx.md)
+│   └── skills/angular-developer/ # Angular skill used by AI agents (+ references/)
+├── AGENT.md                      # Guidance for AI coding agents
+├── command.txt                   # Useful Angular CLI commands
+├── angular.json                  # CLI workspace (build, serve, test targets, budgets)
+├── public/                       # Static assets (favicon)
+└── src/
+    ├── index.html                # Loads Roboto, Roboto Mono and Material Symbols fonts
+    ├── main.ts                   # Bootstraps App with appConfig
+    ├── material-theme.scss       # mat.theme() with the teal palette
+    ├── _theme-colors.scss        # Generated teal palette
+    ├── styles.css                # Tailwind import + shared global classes
+    ├── environments/             # Backend base URL per build configuration
+    └── app/
+        ├── app.config.ts         # Router, HttpClient, icon font set
+        ├── app.routes.ts         # Lazy routes, one per menu option
+        ├── model/                # Entity interfaces and request types
+        ├── services/             # HTTP services (GenericService + one per entity)
+        ├── store/                # Signal stores (CrudStore + one per entity)
+        ├── shared/               # Reusable UI and helpers
+        └── pages/                # Layout shell + one folder per entity
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+### `src/app/shared`
 
-## Code scaffolding
+| File / folder                 | Purpose                                                                    |
+|-------------------------------|----------------------------------------------------------------------------|
+| `crud-page.ts`                | Base class for list pages: search, create / edit / delete, snackbars       |
+| `form-dialog/`                | `EntityFormDialog` base class and the dialog shell (title, actions, saving) |
+| `data-table/`                 | Generic `MatTable` with sort, paginator, filter, actions column and states |
+| `page-header/`                | Crumb, title, description and "New …" button (FAB on phones)               |
+| `search-field/`               | Search input bound to the page query                                       |
+| `confirm-dialog/`             | "Delete X?" confirmation                                                   |
+| `avatar/`                     | Photo or initials avatar                                                   |
+| `dialogs.service.ts`          | Opens form dialogs (full screen on phones) and confirmations               |
+| `notify.service.ts`           | `MatSnackBar` wrapper for success and error messages                       |
+| `http-error.ts`               | Turns `HttpErrorResponse` / `ProblemDetails` into a readable message       |
+| `viewport.service.ts`         | Phone breakpoint (`< 760 px`) as a signal                                  |
+| `text.ts`                     | Small text helpers                                                         |
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Architecture
 
-```bash
-ng generate component component-name
+Every entity is built from the same layers, with **Location** as the reference implementation:
+
+```
+Page component (CrudPage)          list, search, actions
+  └─► Form dialog (EntityFormDialog)   Signal Forms model + validation
+        └─► Store (CrudStore)          httpResource list + create / update / remove → reload
+              └─► Service (GenericService)  HttpClient calls to /api/v1/<resource>
+                    └─► Backend REST API
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+- **Model**: TypeScript interfaces that mirror the backend DTOs. Ids are UUID strings. When the write
+  model differs from the read model (Agenda, User) there are separate request types and mappers.
+- **Service**: `GenericService<T, TCreate, TUpdate>` provides `findAll`, `findById`, `save`, `update` and
+  `delete`. Each entity service only sets its URL and adds endpoint-specific calls.
+- **Store**: `CrudStore` loads the list with `httpResource` and exposes `$items`, `$loading`, `$error`,
+  `$count`, `byId()`, `reload()` and Promise-based mutations. A `404` on a list is treated as an empty list.
+  Stores are root singletons shared by pages, form selects and the navigation counts.
+- **Page**: extends `CrudPage` and declares its table columns, form dialog and entity name.
+- **Form dialog**: extends `EntityFormDialog`, defines a Signal Forms `form(model, schema)` and a
+  `persist()` method. Backend validation errors are shown in a snackbar.
+
+## Pages and routes
+
+All routes are lazy loaded. The default route redirects to `/agenda`.
+
+| Menu group | Page         | Route           | Main fields                                                                 |
+|------------|--------------|-----------------|-----------------------------------------------------------------------------|
+| Directory  | Agenda       | `/agenda`       | code, full name, email, enabled, phone lines, workstation, location, creator |
+| Catalogs   | Locations    | `/locations`    | code, description                                                           |
+| Catalogs   | Profiles     | `/profiles`     | profile name, description                                                   |
+| Catalogs   | Users        | `/users`        | first / last name, user name (generated), birthdate, email, address, state, profile |
+| Catalogs   | Work areas   | `/work-areas`   | code, name, description                                                     |
+| Catalogs   | Workstations | `/workstations` | code, name, description, work area                                          |
+
+## Backend contract
+
+The frontend calls `${environment.HOST}/api/v1/<resource>`. Every resource exposes `GET` (list),
+`GET /{id}`, `POST`, `PUT /{id}` and `DELETE /{id}`. Errors are RFC 9457 `ProblemDetails`.
+
+| Resource     | Base path              | Extra endpoints used or available                                   |
+|--------------|------------------------|---------------------------------------------------------------------|
+| Agenda       | `/api/v1/agendas`      | `GET /{id}/photo` (avatar); `PATCH /{id}`, `PUT/DELETE /{id}/photo` |
+| Location     | `/api/v1/locations`    | —                                                                   |
+| Profile      | `/api/v1/profiles`     | —                                                                   |
+| User         | `/api/v1/users`        | `PUT /{id}/password` (`UserService.changePassword()`), `PATCH /{id}` |
+| Work area    | `/api/v1/work-areas`   | —                                                                   |
+| Workstation  | `/api/v1/workstations` | —                                                                   |
+
+The backend's OpenAPI document at `http://localhost:5300/openapi/v1.json` is the source of truth for
+field names and types (also browsable at `/scalar`).
+
+## Getting started
+
+### Prerequisites
+
+- [Node.js](https://nodejs.org/) (current release) and npm
+- Angular CLI (optional, otherwise use `npx ng`): `npm install -g @angular/cli`
+- The [backend](../MiasoftNanusPhoneBook.Backend) running with the `Development` profile on
+  `http://localhost:5300`. Its CORS policy allows `http://localhost:4200`.
+
+### Install and run
 
 ```bash
-ng generate --help
+npm install
+npm start          # or: ng serve -o
 ```
 
-## Building
+Open `http://localhost:4200/`. The app reloads whenever a source file changes.
 
-To build the project run:
+## Configuration
+
+The backend base URL is set in `src/environments/`:
+
+| File                         | Used by                          | `HOST`                  |
+|------------------------------|----------------------------------|-------------------------|
+| `environment.development.ts` | `ng serve`, development builds   | `http://localhost:5300` |
+| `environment.ts`             | `ng build` (production, default) | `http://localhost:5305` |
+
+`angular.json` swaps the files through `fileReplacements` in the `development` configuration. Update
+`environment.ts` to the real backend URL before deploying a production build.
+
+## Scripts
+
+| Command          | Description                                                        |
+|------------------|--------------------------------------------------------------------|
+| `npm start`      | `ng serve` — development server on `http://localhost:4200`         |
+| `npm run build`  | `ng build` — production build into `dist/`                         |
+| `npm run watch`  | `ng build --watch --configuration development`                     |
+| `npm test`       | `ng test` — unit tests with Vitest                                  |
+
+Scaffolding examples (more in `command.txt`):
 
 ```bash
-ng build
+ng g c pages/<name> --skip-tests     # component
+ng g s services/<name> --skip-tests  # service
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Production budgets (`angular.json`): initial bundle 500 kB warning / 1 MB error, component styles 4 kB
+warning / 8 kB error.
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Testing
 
 ```bash
 ng test
 ```
 
-## Running end-to-end tests
+Unit tests run with Vitest in jsdom. They cover the generic HTTP service (URLs and methods), the CRUD store
+(404 → empty list, reload after mutations), the Agenda read → write mapper, form dialogs (validation and
+submit payload for Location and User), the Location page and the app shell.
 
-For end-to-end (e2e) testing, run:
+There is no end-to-end test setup yet.
 
-```bash
-ng e2e
-```
+## Theming and responsive design
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+- **Theme**: Material 3 with a custom **teal** palette (primary `#00796b`) generated with
+  `ng generate @angular/material:theme-color` into `src/_theme-colors.scss`, Roboto typography, density 0,
+  light color scheme. Component styles use Material system tokens such as `var(--mat-sys-primary)`.
+- **Breakpoints**: phone `< 760 px`, tablet `760–1279 px`, desktop `≥ 1280 px`.
+  - Side navigation: `side` mode and open on desktop, `over` mode and closed on phones (closes after
+    navigating).
+  - Tables scroll horizontally inside their container; on phones the Agenda shows a compact list.
+  - Form dialogs are full screen on phones and use a two-column grid on larger screens.
+- **Accessibility**: real buttons and links, `aria-label` on icon buttons, visible focus and touch targets of
+  at least 44 px.
 
-## Additional Resources
+## Development workflow
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- Work is tracked by tickets **`MN-xxx`**. The branch is named after the ticket (for example `MN-15`).
+- Each ticket has a prompt in `.agents/promts/MN-xxx.md` and an implementation plan in
+  `.agents/features/MN-xxx.md`.
+- Commit and PR titles start with the ticket, for example
+  `MN-15 — Phonebook: responsive Angular Material web app`.
+- Adding a new entity: model → service → store → page + form dialog → route and navigation entry → tests.
+  See [AGENT.md](AGENT.md) for the detailed checklist and coding conventions.
+- Run `ng build` and `ng test` before opening a pull request.
+
+## License
+
+[MIT](LICENSE) © 2026 Miguel Aldo Balderrama Vaca
