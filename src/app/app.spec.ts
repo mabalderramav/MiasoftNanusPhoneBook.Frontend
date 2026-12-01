@@ -1,34 +1,45 @@
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 import { App } from './app';
-import { LocationService } from './services/location.service';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [
-        {
-          provide: LocationService,
-          useValue: {
-            findAll: () => of([{ id: '1', code: 'LPZ', description: 'La Paz' }]),
-          },
-        },
-      ],
-    })
-      .compileComponents();
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    }).compileComponents();
   });
 
   it('should create the app', () => {
     const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
+    expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should render locations', async () => {
+  it('renders the shell with the Directory and Catalogs menus', async () => {
     const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    TestBed.tick();
+    // The shell loads every store for the navigation counts.
+    TestBed.inject(HttpTestingController)
+      .match(() => true)
+      .forEach((request) => request.flush([]));
     await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('app-location li')?.textContent?.trim()).toBe('LPZ');
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(element.querySelector('mat-toolbar')?.textContent).toContain('Phonebook');
+    const links = Array.from(element.querySelectorAll('nav a'), (link) => ({
+      href: link.getAttribute('href'),
+      label: link.querySelector('[matListItemTitle]')?.textContent?.trim(),
+    }));
+    expect(links).toEqual([
+      { href: '/agenda', label: 'Agenda' },
+      { href: '/locations', label: 'Locations' },
+      { href: '/profiles', label: 'Profiles' },
+      { href: '/users', label: 'Users' },
+      { href: '/work-areas', label: 'Work areas' },
+      { href: '/workstations', label: 'Workstations' },
+    ]);
   });
 });

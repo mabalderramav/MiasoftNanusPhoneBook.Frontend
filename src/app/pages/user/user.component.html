@@ -1,1 +1,24 @@
-<p>user works!</p>
+<app-page-header
+  crumb="Catalogs"
+  title="Users"
+  description="People who can sign in and maintain the directory."
+  actionLabel="New user"
+  (action)="openNew()" />
+
+<div class="pb-toolbar">
+  <app-search-field [(query)]="query" placeholder="Search name, username, email or address" />
+  <span class="pb-count">{{ $countText() }}</span>
+</div>
+
+<app-data-table
+  label="Users"
+  [rows]="store.$items()"
+  [columns]="columns"
+  [filter]="query()"
+  [loading]="store.$loading()"
+  [error]="store.$error()"
+  [rowLabel]="rowLabel"
+  [minWidth]="960"
+  (edit)="edit($event)"
+  (remove)="remove($event)"
+  (retry)="store.reload()" />

@@ -1,1 +1,24 @@
-<p>workstation works!</p>
+<app-page-header
+  crumb="Catalogs"
+  title="Workstations"
+  description="Positions inside a work area that contacts are assigned to."
+  actionLabel="New workstation"
+  (action)="openNew()" />
+
+<div class="pb-toolbar">
+  <app-search-field [(query)]="query" placeholder="Search code, name or work area" />
+  <span class="pb-count">{{ $countText() }}</span>
+</div>
+
+<app-data-table
+  label="Workstations"
+  [rows]="store.$items()"
+  [columns]="columns"
+  [filter]="query()"
+  [loading]="store.$loading()"
+  [error]="store.$error()"
+  [rowLabel]="rowLabel"
+  [minWidth]="680"
+  (edit)="edit($event)"
+  (remove)="remove($event)"
+  (retry)="store.reload()" />

@@ -1,1 +1,24 @@
-<p>workarea works!</p>
+<app-page-header
+  crumb="Catalogs"
+  title="Work areas"
+  description="Departments that group workstations."
+  actionLabel="New work area"
+  (action)="openNew()" />
+
+<div class="pb-toolbar">
+  <app-search-field [(query)]="query" placeholder="Search code, name or description" />
+  <span class="pb-count">{{ $countText() }}</span>
+</div>
+
+<app-data-table
+  label="Work areas"
+  [rows]="store.$items()"
+  [columns]="columns"
+  [filter]="query()"
+  [loading]="store.$loading()"
+  [error]="store.$error()"
+  [rowLabel]="rowLabel"
+  [minWidth]="680"
+  (edit)="edit($event)"
+  (remove)="remove($event)"
+  (retry)="store.reload()" />

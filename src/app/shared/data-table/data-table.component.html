@@ -1,0 +1,81 @@
+<div class="surface">
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading" />
+  }
+
+  @if (error()) {
+    <div class="error" role="alert">
+      <mat-icon>error</mat-icon>
+      <span>{{ error() }}</span>
+      <button matButton type="button" (click)="retry.emit()">Retry</button>
+    </div>
+  }
+
+  <div class="scroll">
+    <table mat-table [dataSource]="dataSource" matSort [attr.aria-label]="label()" [style.min-width.px]="minWidth()">
+      @for (column of columns(); track column.key) {
+        <ng-container [matColumnDef]="column.key">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ column.label }}</th>
+          <td mat-cell *matCellDef="let row">
+            @switch (column.kind) {
+              @case ('code') {
+                <span class="code">{{ column.value(row) }}</span>
+              }
+              @case ('mono') {
+                <span class="mono">{{ column.value(row) }}</span>
+              }
+              @case ('status') {
+                <span class="status" [class.on]="column.on?.(row)">
+                  <span class="dot" aria-hidden="true"></span>{{ column.value(row) }}
+                </span>
+              }
+              @case ('person') {
+                <span class="person">
+                  <app-avatar [name]="column.value(row)" [imageUrl]="column.image?.(row) ?? null" [size]="36" />
+                  <span class="person-text">
+                    <span class="person-name">{{ column.value(row) }}</span>
+                    @if (column.sub) {
+                      <span class="person-sub">{{ column.sub(row) }}</span>
+                    }
+                  </span>
+                </span>
+              }
+              @default {
+                {{ column.value(row) }}
+              }
+            }
+          </td>
+        </ng-container>
+      }
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef class="actions">Actions</th>
+        <td mat-cell *matCellDef="let row" class="actions">
+          <button matIconButton type="button" [attr.aria-label]="'Edit ' + rowLabel()(row)" (click)="edit.emit(row)">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button matIconButton type="button" [attr.aria-label]="'Delete ' + rowLabel()(row)" (click)="remove.emit(row)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="$displayedColumns(); sticky: true"></tr>
+      <tr mat-row *matRowDef="let row; columns: $displayedColumns()" [attr.data-row-id]="row.id"></tr>
+
+      <tr class="mat-mdc-row" *matNoDataRow>
+        <td class="mat-mdc-cell empty" [attr.colspan]="$displayedColumns().length">
+          @if (loading()) {
+            Loading…
+          } @else if (filter()) {
+            No records match "{{ filter() }}".
+          } @else {
+            No records yet.
+          }
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <mat-paginator [pageSizeOptions]="[10, 25, 50]" [pageSize]="10" showFirstLastButtons [attr.aria-label]="'Select page of ' + label()" />
+</div>

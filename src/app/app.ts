@@ -1,8 +1,8 @@
 import { Component, signal } from '@angular/core';
-import { LocationComponent } from './pages/location/location.component';
+import { LayoutComponent } from './pages/layout/layout.component';
 
 @Component({
-  imports: [LocationComponent],
+  imports: [LayoutComponent],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
