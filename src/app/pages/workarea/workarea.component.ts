@@ -7,7 +7,6 @@ import { PageHeaderComponent } from '../../shared/page-header/page-header.compon
 import { SearchFieldComponent } from '../../shared/search-field/search-field.component';
 import { WorkareaFormDialogComponent } from './workarea-form-dialog.component';
 
-/** Work areas catalog (RRHH, FINANZAS, TECNOLOGIA…). */
 @Component({
   selector: 'app-workarea',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,7 +23,6 @@ export class WorkareaComponent extends CrudPage<WorkArea> {
     { key: 'code', label: 'Code', kind: 'code', value: (row) => row.code },
     { key: 'name', label: 'Name', value: (row) => row.name },
     { key: 'description', label: 'Description', value: (row) => row.description ?? '' },
-    { key: 'id', label: 'ID', kind: 'mono', value: (row) => row.id },
   ];
 
   protected describe(item: WorkArea): string {
