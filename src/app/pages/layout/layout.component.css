@@ -41,7 +41,7 @@
   padding: 24px 24px 48px;
 }
 
-@media (max-width: 759.98px) {
+@media (max-width: 759px) {
   .brand-icon,
   .account {
     display: none;

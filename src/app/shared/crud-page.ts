@@ -5,7 +5,7 @@ import { NotifyService } from './notify.service';
 import { capitalize } from './text';
 
 /**
- * Shared behaviour for entity list pages: search query, create / edit through a form dialog and
+ * Shared behavior for entity list pages: search query, create / edit through a form dialog and
  * delete with confirmation, with snackbar feedback.
  */
 @Directive()
@@ -14,7 +14,7 @@ export abstract class CrudPage<T extends { id: string }> {
   protected readonly notify = inject(NotifyService);
 
   /** Text typed in the search field. */
-  protected readonly query = signal('');
+  protected query = signal('');
 
   protected abstract readonly store: CrudStore<T, unknown, unknown>;
   /** Form dialog component used to create and edit. */

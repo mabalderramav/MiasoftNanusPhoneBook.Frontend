@@ -23,7 +23,6 @@ export class ProfileComponent extends CrudPage<Profile> {
   protected readonly columns: TableColumn<Profile>[] = [
     { key: 'profileName', label: 'Profile', kind: 'code', value: (row) => row.profileName },
     { key: 'description', label: 'Description', value: (row) => row.description ?? '' },
-    { key: 'id', label: 'ID', kind: 'mono', value: (row) => row.id },
   ];
 
   protected describe(item: Profile): string {

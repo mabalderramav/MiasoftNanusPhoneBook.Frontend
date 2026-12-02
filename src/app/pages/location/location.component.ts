@@ -25,7 +25,6 @@ export class LocationComponent extends CrudPage<Location> {
   protected readonly columns: TableColumn<Location>[] = [
     { key: 'code', label: 'Code', kind: 'code', value: (row) => row.code },
     { key: 'description', label: 'Description', value: (row) => row.description },
-    { key: 'id', label: 'ID', kind: 'mono', value: (row) => row.id },
   ];
 
   protected describe(item: Location): string {

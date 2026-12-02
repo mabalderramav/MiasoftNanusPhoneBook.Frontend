@@ -37,20 +37,20 @@ import { FormDialogShellComponent } from '../../shared/form-dialog/form-dialog-s
 export class LocationFormDialogComponent extends EntityFormDialog<Location, LocationRequest> {
   private readonly store = inject(LocationStore);
 
-  protected readonly model = signal<LocationRequest>({
+  protected readonly $model = signal<LocationRequest>({
     code: this.item?.code ?? '',
     description: this.item?.description ?? '',
   });
 
-  protected readonly form = form(this.model, (path) => {
+  protected readonly form = form(this.$model, (path) => {
     required(path.code);
     required(path.description);
   });
 
   protected persist() {
     const body: LocationRequest = {
-      code: this.model().code.trim(),
-      description: this.model().description.trim(),
+      code: this.$model().code.trim(),
+      description: this.$model().description.trim(),
     };
     return this.item ? this.store.update(this.item.id, body) : this.store.create(body);
   }
