@@ -11,7 +11,7 @@
   <span class="pb-spacer"></span>
   @if (!$isPhone()) {
     <mat-button-toggle-group
-      hideSingleSelectionIndicator
+      hideSingleSelectionIndicator=""
       aria-label="Layout"
       [value]="$view()"
       (change)="setView($event.value)">
