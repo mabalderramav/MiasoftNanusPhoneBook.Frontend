@@ -18,6 +18,19 @@ const validModel = {
   address: { country: '', state: '', province: '', district: '', street: '' },
 };
 
+const existingUser: User = {
+  id: 'u1',
+  firstName: 'Ana',
+  lastName: 'Gutiérrez',
+  userName: 'agutierrez',
+  birthdate: '1990-05-17T00:00:00Z',
+  email: 'ana@example.com',
+  address: { country: 'Bolivia', state: 'La Paz', province: 'Murillo', district: 'Centro', street: 'Av. 6 de Agosto' },
+  states: 1,
+  dateOfLastChange: '2026-11-30T10:00:00',
+  profileId: 'p1',
+};
+
 describe('UserFormDialogComponent', () => {
   let store: { create: ReturnType<typeof vi.fn>; update: ReturnType<typeof vi.fn> };
 
@@ -38,6 +51,38 @@ describe('UserFormDialogComponent', () => {
     fixture.detectChanges();
     return fixture;
   }
+
+  /** Label text of every input / textarea, read through its `aria-labelledby` (MN-53). */
+  function fieldLabels(element: HTMLElement): (string | null)[] {
+    return Array.from(element.querySelectorAll('input, textarea'), (field) => {
+      const labelId = field.getAttribute('aria-labelledby');
+      return labelId ? (element.querySelector(`mat-label#${labelId}`)?.textContent?.trim() ?? null) : null;
+    });
+  }
+
+  const addressLabels = ['Country', 'State', 'Province', 'District', 'Street'];
+
+  it('labels every field through aria-labelledby when creating', () => {
+    expect(fieldLabels(setup().nativeElement)).toEqual([
+      'First name',
+      'Last name',
+      'Email',
+      'Birthdate',
+      'Password',
+      ...addressLabels,
+    ]);
+  });
+
+  it('labels every field through aria-labelledby when editing', () => {
+    expect(fieldLabels(setup(existingUser).nativeElement)).toEqual([
+      'First name',
+      'Last name',
+      'Username',
+      'Email',
+      'Birthdate',
+      ...addressLabels,
+    ]);
+  });
 
   it('requires a password of at least 8 characters when creating', async () => {
     const fixture = setup();
@@ -81,18 +126,7 @@ describe('UserFormDialogComponent', () => {
   });
 
   it('updates without a password when editing', async () => {
-    const fixture = setup({
-      id: 'u1',
-      firstName: 'Ana',
-      lastName: 'Gutiérrez',
-      userName: 'agutierrez',
-      birthdate: '1990-05-17T00:00:00Z',
-      email: 'ana@example.com',
-      address: { country: 'Bolivia', state: 'La Paz', province: 'Murillo', district: 'Centro', street: 'Av. 6 de Agosto' },
-      states: 1,
-      dateOfLastChange: '2026-11-30T10:00:00',
-      profileId: 'p1',
-    });
+    const fixture = setup(existingUser);
     await fixture.componentInstance.save();
 
     expect(store.update).toHaveBeenCalledTimes(1);

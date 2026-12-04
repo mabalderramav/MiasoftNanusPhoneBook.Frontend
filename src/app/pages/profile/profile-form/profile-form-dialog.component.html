@@ -7,9 +7,10 @@
 >
   <div class="form-grid">
     <mat-form-field>
-      <mat-label>Profile name</mat-label>
+      <mat-label id="profile-name-label">Profile name</mat-label>
       <input
         matInput
+        aria-labelledby="profile-name-label"
         [formField]="form.profileName"
         list="profile-name-options"
         placeholder="Admin"
@@ -23,8 +24,13 @@
       <mat-error>Profile name is required</mat-error>
     </mat-form-field>
     <mat-form-field class="full">
-      <mat-label>Description</mat-label>
-      <textarea matInput [formField]="form.description" rows="3"></textarea>
+      <mat-label id="profile-description-label">Description</mat-label>
+      <textarea
+        matInput
+        aria-labelledby="profile-description-label"
+        [formField]="form.description"
+        rows="3"
+      ></textarea>
     </mat-form-field>
   </div>
 </app-form-dialog-shell>

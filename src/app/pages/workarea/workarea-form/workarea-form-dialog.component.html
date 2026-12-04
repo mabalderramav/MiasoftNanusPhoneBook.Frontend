@@ -7,9 +7,10 @@
 >
   <div class="form-grid">
     <mat-form-field>
-      <mat-label>Code</mat-label>
+      <mat-label id="workarea-code-label">Code</mat-label>
       <input
         matInput
+        aria-labelledby="workarea-code-label"
         [formField]="form.code"
         list="work-area-code-options"
         placeholder="RRHH"
@@ -23,13 +24,23 @@
       <mat-error>Code is required</mat-error>
     </mat-form-field>
     <mat-form-field>
-      <mat-label>Name</mat-label>
-      <input matInput [formField]="form.name" placeholder="Recursos Humanos" />
+      <mat-label id="workarea-name-label">Name</mat-label>
+      <input
+        matInput
+        aria-labelledby="workarea-name-label"
+        [formField]="form.name"
+        placeholder="Recursos Humanos"
+      />
       <mat-error>Name is required</mat-error>
     </mat-form-field>
     <mat-form-field class="full">
-      <mat-label>Description</mat-label>
-      <textarea matInput [formField]="form.description" rows="3"></textarea>
+      <mat-label id="workarea-description-label">Description</mat-label>
+      <textarea
+        matInput
+        aria-labelledby="workarea-description-label"
+        [formField]="form.description"
+        rows="3"
+      ></textarea>
     </mat-form-field>
   </div>
 </app-form-dialog-shell>

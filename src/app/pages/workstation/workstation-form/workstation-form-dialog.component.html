@@ -7,13 +7,18 @@
 >
   <div class="form-grid">
     <mat-form-field>
-      <mat-label>Code</mat-label>
-      <input matInput [formField]="form.code" placeholder="WS-TEC-03" />
+      <mat-label id="workstation-code-label">Code</mat-label>
+      <input
+        matInput
+        aria-labelledby="workstation-code-label"
+        [formField]="form.code"
+        placeholder="WS-TEC-03"
+      />
       <mat-error>Code is required</mat-error>
     </mat-form-field>
     <mat-form-field>
-      <mat-label>Name</mat-label>
-      <input matInput [formField]="form.name" />
+      <mat-label id="workstation-name-label">Name</mat-label>
+      <input matInput aria-labelledby="workstation-name-label" [formField]="form.name" />
       <mat-error>Name is required</mat-error>
     </mat-form-field>
     <mat-form-field class="full">
@@ -29,8 +34,13 @@
       <mat-error>Work area is required</mat-error>
     </mat-form-field>
     <mat-form-field class="full">
-      <mat-label>Description</mat-label>
-      <textarea matInput [formField]="form.description" rows="3"></textarea>
+      <mat-label id="workstation-description-label">Description</mat-label>
+      <textarea
+        matInput
+        aria-labelledby="workstation-description-label"
+        [formField]="form.description"
+        rows="3"
+      ></textarea>
     </mat-form-field>
   </div>
 </app-form-dialog-shell>
