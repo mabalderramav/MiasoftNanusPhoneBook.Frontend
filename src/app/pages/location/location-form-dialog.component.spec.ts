@@ -36,7 +36,7 @@ describe('LocationFormDialogComponent', () => {
 
   it('creates a trimmed location and closes with true', async () => {
     const fixture = setup();
-    fixture.componentInstance['model'].set({ code: ' B-N-206 ', description: ' Floor 2 ' });
+    fixture.componentInstance['$model'].set({ code: ' B-N-206 ', description: ' Floor 2 ' });
     await fixture.componentInstance.save();
 
     expect(store.create).toHaveBeenCalledWith({ code: 'B-N-206', description: 'Floor 2' });
@@ -45,7 +45,7 @@ describe('LocationFormDialogComponent', () => {
 
   it('updates an existing location by id', async () => {
     const fixture = setup({ id: 'l1', code: 'B-N-206', description: 'Floor 2' });
-    fixture.componentInstance['model'].update((model) => ({ ...model, description: 'Second floor' }));
+    fixture.componentInstance['$model'].update((model) => ({ ...model, description: 'Second floor' }));
     await fixture.componentInstance.save();
 
     expect(store.update).toHaveBeenCalledWith('l1', { code: 'B-N-206', description: 'Second floor' });

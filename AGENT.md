@@ -115,6 +115,9 @@ an entity.
 
 - Standalone components, `inject()` (no constructor DI except `super(...)` in stores),
   `ChangeDetectionStrategy.OnPush`, new control flow (`@if`, `@for`, `@switch`). **No NgModules.**
+- Components use three files: `<name>.component.ts` (`templateUrl` / `styleUrl`), `.html` and `.css`.
+  No inline `template:` / `styles:`. `shared/` follows this rule (MN-51); `shared/data-table` is the
+  reference. Some page form dialogs are still inline; split them when you touch them.
 - Signals are prefixed with `$` when exposed as public/protected state (`$items`, `$isPhone`, `$navOpen`).
 - Component members used only by the template are `protected`; injected dependencies are `private readonly`.
 - JSDoc comment (`/** … */`) on every exported type, class and public method. The code documents

@@ -63,8 +63,9 @@ project conventions instead:
 
 ## 5. Decisions
 
-- **Standalone component with an inline template and styles.** It is about 30 lines, and its CSS
-  is a single rule, well under the 4 kB component budget.
+- **Standalone component with separate template and styles.** Since MN-51 the markup lives in
+  `confirm-dialog.component.html` and the single `.danger` rule in `confirm-dialog.component.css`
+  (`templateUrl` / `styleUrl`), like every shared component. It stays well under the 4 kB budget.
 - **Data comes in through `inject(MAT_DIALOG_DATA)`.** `data` is `protected readonly` because only
   the template reads it.
 - **The buttons close the dialog declaratively.** Cancel uses `[mat-dialog-close]="false"` and

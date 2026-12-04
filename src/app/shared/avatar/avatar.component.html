@@ -1,0 +1,5 @@
+@if (imageUrl() && !$imageFailed()) {
+  <img [src]="imageUrl()" alt="" (error)="$imageFailed.set(true)" />
+} @else {
+  <span aria-hidden="true">{{ $initials() }}</span>
+}

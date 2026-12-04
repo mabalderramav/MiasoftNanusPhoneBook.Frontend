@@ -15,13 +15,6 @@ const TONES: [string, string][] = [
 @Component({
   selector: 'app-avatar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @if (imageUrl() && !$imageFailed()) {
-      <img [src]="imageUrl()" alt="" (error)="$imageFailed.set(true)" />
-    } @else {
-      <span aria-hidden="true">{{ $initials() }}</span>
-    }
-  `,
   host: {
     '[style.width.px]': 'size()',
     '[style.height.px]': 'size()',
@@ -29,22 +22,8 @@ const TONES: [string, string][] = [
     '[style.background]': '$tone()[0]',
     '[style.color]': '$tone()[1]',
   },
-  styles: `
-    :host {
-      flex: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 50%;
-      overflow: hidden;
-      font-weight: 500;
-    }
-    img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-  `,
+  templateUrl: './avatar.component.html',
+  styleUrl: './avatar.component.css',
 })
 export class AvatarComponent {
   readonly name = input.required<string>();
@@ -60,5 +39,8 @@ export class AvatarComponent {
     return TONES[Math.abs(hash) % TONES.length];
   });
   /** Reset whenever the image URL changes. */
-  protected readonly $imageFailed = linkedSignal({ source: this.imageUrl, computation: () => false });
+  protected readonly $imageFailed = linkedSignal({
+    source: this.imageUrl,
+    computation: () => false,
+  });
 }
