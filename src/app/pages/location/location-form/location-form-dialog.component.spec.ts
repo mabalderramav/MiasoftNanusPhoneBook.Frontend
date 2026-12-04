@@ -2,8 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { LocationFormDialogComponent } from './location-form-dialog.component';
-import { LocationStore } from '../../store/location.store';
-import { Location } from '../../model/location';
+import { LocationStore } from '../../../store/location.store';
+import { Location } from '../../../model/location';
 
 describe('LocationFormDialogComponent', () => {
   let store: { create: ReturnType<typeof vi.fn>; update: ReturnType<typeof vi.fn> };

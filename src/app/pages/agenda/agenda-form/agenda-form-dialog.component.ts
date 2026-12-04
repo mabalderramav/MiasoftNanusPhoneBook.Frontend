@@ -4,14 +4,14 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { Agenda, AgendaRequest, toAgendaRequest } from '../../model/agenda';
-import { AgendaStore } from '../../store/agenda.store';
-import { LocationStore } from '../../store/location.store';
-import { UserStore } from '../../store/user.store';
-import { WorkstationStore } from '../../store/workstation.store';
-import { EntityFormDialog } from '../../shared/form-dialog/entity-form-dialog';
-import { FormDialogShellComponent } from '../../shared/form-dialog/form-dialog-shell.component';
-import { emptyToNull, nullToEmpty } from '../../shared/text';
+import { Agenda, AgendaRequest, toAgendaRequest } from '../../../model/agenda';
+import { AgendaStore } from '../../../store/agenda.store';
+import { LocationStore } from '../../../store/location.store';
+import { UserStore } from '../../../store/user.store';
+import { WorkstationStore } from '../../../store/workstation.store';
+import { EntityFormDialog } from '../../../shared/form-dialog/entity-form-dialog';
+import { FormDialogShellComponent } from '../../../shared/form-dialog/form-dialog-shell.component';
+import { emptyToNull, nullToEmpty } from '../../../shared/text';
 
 /** Form model: same shape as AgendaRequest but without nulls. */
 interface AgendaModel {

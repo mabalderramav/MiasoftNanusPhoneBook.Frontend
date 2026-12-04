@@ -1,0 +1,20 @@
+<app-form-dialog-shell
+  [title]="isEdit ? 'Edit location' : 'New location'"
+  icon="location_on"
+  [saveLabel]="isEdit ? 'Save changes' : 'Create location'"
+  [saving]="saving()"
+  (save)="save()"
+>
+  <div class="form-grid">
+    <mat-form-field>
+      <mat-label>Code</mat-label>
+      <input matInput [formField]="form.code" placeholder="B-N-206" />
+      <mat-error>Code is required</mat-error>
+    </mat-form-field>
+    <mat-form-field class="full">
+      <mat-label>Description</mat-label>
+      <input matInput [formField]="form.description" />
+      <mat-error>Description is required</mat-error>
+    </mat-form-field>
+  </div>
+</app-form-dialog-shell>

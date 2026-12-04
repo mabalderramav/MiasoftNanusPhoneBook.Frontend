@@ -5,7 +5,7 @@ import { CrudPage } from '../../shared/crud-page';
 import { DataTableComponent, TableColumn } from '../../shared/data-table/data-table.component';
 import { PageHeaderComponent } from '../../shared/page-header/page-header.component';
 import { SearchFieldComponent } from '../../shared/search-field/search-field.component';
-import { WorkareaFormDialogComponent } from './workarea-form-dialog.component';
+import { WorkareaFormDialogComponent } from './workarea-form/workarea-form-dialog.component';
 
 @Component({
   selector: 'app-workarea',

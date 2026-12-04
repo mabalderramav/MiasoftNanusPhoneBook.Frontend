@@ -3,9 +3,9 @@ import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { UserFormDialogComponent } from './user-form-dialog.component';
-import { UserStore } from '../../store/user.store';
-import { ProfileStore } from '../../store/profile.store';
-import { User } from '../../model/user';
+import { UserStore } from '../../../store/user.store';
+import { ProfileStore } from '../../../store/profile.store';
+import { User } from '../../../model/user';
 
 const validModel = {
   firstName: 'Ana',
