@@ -6,7 +6,7 @@ import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatListModule } from '@angular/material/list';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
-import { ViewportService } from '../../shared/viewport.service';
+import { ViewportService } from '../../shared/services/viewport.service';
 import { AgendaStore } from '../../store/agenda.store';
 import { LocationStore } from '../../store/location.store';
 import { ProfileStore } from '../../store/profile.store';

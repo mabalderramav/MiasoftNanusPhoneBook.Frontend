@@ -1,7 +1,7 @@
 /** Converts an empty / whitespace-only string to null (for nullable backend fields). */
 export function emptyToNull(value: string | null | undefined): string | null {
   const trimmed = (value ?? '').trim();
-  return trimmed ? trimmed : null;
+  return trimmed || null;
 }
 
 /** Converts null / undefined to an empty string (form models never hold null). */
@@ -19,7 +19,7 @@ export function initials(name: string | null | undefined): string {
     .join('');
 }
 
-/** Capitalises the first letter ("work area" → "Work area"). */
+/** Capitalizes the first letter ("work area" → "Work area"). */
 export function capitalize(value: string): string {
   return value ? value[0].toUpperCase() + value.slice(1) : value;
 }

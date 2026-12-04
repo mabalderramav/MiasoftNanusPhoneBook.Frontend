@@ -54,7 +54,8 @@ src/
     ├── model/                  # Interfaces per entity: read model + request types (+ small mappers)
     ├── services/               # GenericService<T, TCreate, TUpdate> + one service per entity (URL only)
     ├── store/                  # CrudStore<T, TCreate, TUpdate> + one root store per entity
-    ├── shared/                 # CrudPage, EntityFormDialog, data-table, page-header, dialogs, notify, …
+    ├── shared/                 # One folder per component (data-table, page-header, form-dialog, …) +
+    │                           # commons/ (CrudPage, text), services/ (dialogs, notify, viewport), errors/
     └── pages/
         ├── layout/             # Toolbar + responsive mat-sidenav + <router-outlet>
         └── <entity>/           # <entity>.component (list page)
@@ -109,7 +110,7 @@ an entity.
 
 ### Errors and feedback
 - Backend errors are RFC 9457 `ProblemDetails`. Convert them with `httpErrorMessage()`
-  (`shared/http-error.ts`) and show them through `NotifyService.error()`. Never show raw error objects.
+  (`shared/errors/http-error.ts`) and show them through `NotifyService.error()`. Never show raw error objects.
 - Open dialogs through `DialogsService` (full-screen below 760 px), not `MatDialog` directly.
 
 ## Code style
@@ -121,6 +122,8 @@ an entity.
   its own; never commit an empty `.css` (form dialogs have none: they use the global `.form-grid` /
   `.full` / `.section` classes from `styles.css`). `shared/` (MN-51) and `pages/` (MN-52) follow this
   rule; `shared/data-table` is the reference.
+- `shared/` holds only folders (MN-40): each component in its own folder, base classes and pure helpers
+  in `commons/`, root services in `services/`, HTTP error handling in `errors/`. No loose `.ts` files.
 - Signals are prefixed with `$` when exposed as public/protected state (`$items`, `$isPhone`, `$navOpen`).
 - Component members used only by the template are `protected`; injected dependencies are `private readonly`.
 - JSDoc comment (`/** … */`) on every exported type, class and public method. The code documents

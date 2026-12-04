@@ -6,7 +6,7 @@ import { WORK_AREA_SUGGESTIONS, WorkArea } from '../../../model/work-area';
 import { WorkAreaStore } from '../../../store/work-area.store';
 import { EntityFormDialog } from '../../../shared/form-dialog/entity-form-dialog';
 import { FormDialogShellComponent } from '../../../shared/form-dialog/form-dialog-shell.component';
-import { emptyToNull, nullToEmpty } from '../../../shared/text';
+import { emptyToNull, nullToEmpty } from '../../../shared/commons/text';
 
 interface WorkAreaModel {
   code: string;

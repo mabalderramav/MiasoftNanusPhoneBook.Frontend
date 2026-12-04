@@ -1,7 +1,7 @@
 import { inject, Service, Type } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { firstValueFrom } from 'rxjs';
-import { ConfirmDialogComponent, ConfirmDialogData } from './confirm-dialog/confirm-dialog.component';
+import { ConfirmDialogComponent, ConfirmDialogData } from '../confirm-dialog/confirm-dialog.component';
 import { ViewportService } from './viewport.service';
 
 /** Data passed to every entity form dialog. `item` is undefined when creating. */

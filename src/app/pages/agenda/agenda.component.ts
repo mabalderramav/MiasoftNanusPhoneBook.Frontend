@@ -10,12 +10,12 @@ import { Agenda } from '../../model/agenda';
 import { AgendaStore } from '../../store/agenda.store';
 import { LocationStore } from '../../store/location.store';
 import { WorkAreaStore } from '../../store/work-area.store';
-import { CrudPage } from '../../shared/crud-page';
+import { CrudPage } from '../../shared/commons/crud-page';
 import { AvatarComponent } from '../../shared/avatar/avatar.component';
 import { DataTableComponent, TableColumn } from '../../shared/data-table/data-table.component';
 import { PageHeaderComponent } from '../../shared/page-header/page-header.component';
 import { SearchFieldComponent } from '../../shared/search-field/search-field.component';
-import { ViewportService } from '../../shared/viewport.service';
+import { ViewportService } from '../../shared/services/viewport.service';
 import { AgendaFormDialogComponent } from './agenda-form/agenda-form-dialog.component';
 
 export type AgendaView = 'cards' | 'table';
