@@ -1,0 +1,24 @@
+<div class="text">
+  <div class="crumb">{{ crumb() }}</div>
+  <h1>{{ title() }}</h1>
+  @if (description()) {
+    <p>{{ description() }}</p>
+  }
+</div>
+@if (actionLabel()) {
+  @if ($isPhone()) {
+    <button
+      matFab
+      class="fab"
+      type="button"
+      [attr.aria-label]="actionLabel()"
+      (click)="action.emit()"
+    >
+      <mat-icon>add</mat-icon>
+    </button>
+  } @else {
+    <button matButton="filled" type="button" (click)="action.emit()">
+      <mat-icon>add</mat-icon>{{ actionLabel() }}
+    </button>
+  }
+}

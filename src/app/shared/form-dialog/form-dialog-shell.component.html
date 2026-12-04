@@ -1,0 +1,16 @@
+<form novalidate (submit)="$event.preventDefault(); save.emit()">
+  <h2 mat-dialog-title>
+    <mat-icon aria-hidden="true">{{ icon() }}</mat-icon>
+    {{ title() }}
+  </h2>
+  <mat-dialog-content>
+    <p class="hint">Fields marked * are required.</p>
+    <ng-content />
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton type="button" mat-dialog-close>Cancel</button>
+    <button matButton="filled" type="submit" [disabled]="saving()">
+      {{ saving() ? 'Saving…' : saveLabel() }}
+    </button>
+  </mat-dialog-actions>
+</form>
