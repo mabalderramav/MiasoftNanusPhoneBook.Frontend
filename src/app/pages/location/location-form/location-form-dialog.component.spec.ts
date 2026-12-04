@@ -26,6 +26,18 @@ describe('LocationFormDialogComponent', () => {
     return fixture;
   }
 
+  /** Label text of every input / textarea, read through its `aria-labelledby` (MN-53). */
+  function fieldLabels(element: HTMLElement): (string | null)[] {
+    return Array.from(element.querySelectorAll('input, textarea'), (field) => {
+      const labelId = field.getAttribute('aria-labelledby');
+      return labelId ? (element.querySelector(`mat-label#${labelId}`)?.textContent?.trim() ?? null) : null;
+    });
+  }
+
+  it('labels every field through aria-labelledby', () => {
+    expect(fieldLabels(setup().nativeElement)).toEqual(['Code', 'Description']);
+  });
+
   it('does not save while required fields are empty', async () => {
     const fixture = setup();
     await fixture.componentInstance.save();

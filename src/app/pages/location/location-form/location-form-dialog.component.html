@@ -7,13 +7,18 @@
 >
   <div class="form-grid">
     <mat-form-field>
-      <mat-label>Code</mat-label>
-      <input matInput [formField]="form.code" placeholder="B-N-206" />
+      <mat-label id="location-code-label">Code</mat-label>
+      <input
+        matInput
+        aria-labelledby="location-code-label"
+        [formField]="form.code"
+        placeholder="B-N-206"
+      />
       <mat-error>Code is required</mat-error>
     </mat-form-field>
     <mat-form-field class="full">
-      <mat-label>Description</mat-label>
-      <input matInput [formField]="form.description" />
+      <mat-label id="location-description-label">Description</mat-label>
+      <input matInput aria-labelledby="location-description-label" [formField]="form.description" />
       <mat-error>Description is required</mat-error>
     </mat-form-field>
   </div>

@@ -6,41 +6,84 @@
   (save)="save()">
   <div class="form-grid">
     <mat-form-field>
-      <mat-label>Code</mat-label>
-      <input matInput [formField]="form.code" placeholder="AG-0007" />
+      <mat-label id="agenda-code-label">Code</mat-label>
+      <input
+        matInput
+        aria-labelledby="agenda-code-label"
+        [formField]="form.code"
+        placeholder="AG-0007"
+      />
       <mat-error>{{ form.code().errors()[0]?.message }}</mat-error>
     </mat-form-field>
     <mat-form-field>
-      <mat-label>Full name</mat-label>
-      <input matInput [formField]="form.fullName" autocomplete="name" />
+      <mat-label id="agenda-full-name-label">Full name</mat-label>
+      <input
+        matInput
+        aria-labelledby="agenda-full-name-label"
+        [formField]="form.fullName"
+        autocomplete="name"
+      />
       <mat-error>{{ form.fullName().errors()[0]?.message }}</mat-error>
     </mat-form-field>
     <mat-form-field>
-      <mat-label>Email</mat-label>
-      <input matInput type="email" [formField]="form.email" autocomplete="email" />
+      <mat-label id="agenda-email-label">Email</mat-label>
+      <input
+        matInput
+        aria-labelledby="agenda-email-label"
+        type="email"
+        [formField]="form.email"
+        autocomplete="email"
+      />
       <mat-error>{{ form.email().errors()[0]?.message }}</mat-error>
     </mat-form-field>
     <mat-form-field>
-      <mat-label>Image path</mat-label>
-      <input matInput [formField]="form.imagePath" placeholder="/images/agenda/AG-0007.jpg" />
+      <mat-label id="agenda-image-path-label">Image path</mat-label>
+      <input
+        matInput
+        aria-labelledby="agenda-image-path-label"
+        [formField]="form.imagePath"
+        placeholder="/images/agenda/AG-0007.jpg"
+      />
     </mat-form-field>
 
     <div class="section">Phone lines</div>
     <mat-form-field>
-      <mat-label>Direct line</mat-label>
-      <input matInput type="tel" [formField]="form.directLine" placeholder="+591 2 244 1206" />
+      <mat-label id="agenda-direct-line-label">Direct line</mat-label>
+      <input
+        matInput
+        aria-labelledby="agenda-direct-line-label"
+        type="tel"
+        [formField]="form.directLine"
+        placeholder="+591 2 244 1206"
+      />
     </mat-form-field>
     <mat-form-field>
-      <mat-label>Internal extension</mat-label>
-      <input matInput [formField]="form.internal" placeholder="1206" />
+      <mat-label id="agenda-internal-label">Internal extension</mat-label>
+      <input
+        matInput
+        aria-labelledby="agenda-internal-label"
+        [formField]="form.internal"
+        placeholder="1206"
+      />
     </mat-form-field>
     <mat-form-field>
-      <mat-label>Corporate mobile</mat-label>
-      <input matInput type="tel" [formField]="form.corporate" placeholder="+591 712 41206" />
+      <mat-label id="agenda-corporate-label">Corporate mobile</mat-label>
+      <input
+        matInput
+        aria-labelledby="agenda-corporate-label"
+        type="tel"
+        [formField]="form.corporate"
+        placeholder="+591 712 41206"
+      />
     </mat-form-field>
     <mat-form-field>
-      <mat-label>Direct access</mat-label>
-      <input matInput [formField]="form.directAccess" placeholder="*1206" />
+      <mat-label id="agenda-direct-access-label">Direct access</mat-label>
+      <input
+        matInput
+        aria-labelledby="agenda-direct-access-label"
+        [formField]="form.directAccess"
+        placeholder="*1206"
+      />
     </mat-form-field>
 
     <div class="section">Assignment</div>

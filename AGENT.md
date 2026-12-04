@@ -131,6 +131,12 @@ an entity.
   styles go in `src/styles.css`.
 - Icons: `<mat-icon>` uses the **Material Symbols Outlined** font set (registered in `app.config.ts`).
 - Accessibility: real `<button>` / `<a>`, `aria-label` on every icon button, touch targets ≥ 44 px.
+- Form field labels (SonarQube "inputs should have a label", MN-53): every native `<input>` /
+  `<textarea>` needs a label SonarQube can read in the template source, because it cannot see the
+  `<label for>` that `mat-form-field` adds at runtime. Inside `mat-form-field`, give the `<mat-label>`
+  an `id` (pattern `<entity>-<field>-label`) and put a static `aria-labelledby` with that id on the field.
+  Without a `<mat-label>`, use a plain `aria-label` attribute (static text or `aria-label="{{ … }}"`),
+  never `[attr.aria-label]`. Don't add `aria-labelledby` to `mat-select`: Material sets its own.
 - `tsconfig` has `strict: false`, but write code as if it were strict (explicit types, no implicit `any`).
 
 ## Adding an entity (checklist)
