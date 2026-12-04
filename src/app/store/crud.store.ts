@@ -2,7 +2,7 @@ import { computed, Signal } from '@angular/core';
 import { httpResource, HttpResourceRef } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { GenericService } from '../services/generic.service';
-import { httpErrorMessage, isNotFound } from '../shared/http-error';
+import { httpErrorMessage, isNotFound } from '../shared/errors/http-error';
 
 /**
  * Base store for one entity: loads the list with `httpResource` and exposes create / update /

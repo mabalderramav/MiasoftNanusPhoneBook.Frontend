@@ -88,18 +88,18 @@ MiasoftNanusPhoneBook.Frontend/
 
 | File / folder                 | Purpose                                                                    |
 |-------------------------------|----------------------------------------------------------------------------|
-| `crud-page.ts`                | Base class for list pages: search, create / edit / delete, snackbars       |
+| `commons/crud-page.ts`        | Base class for list pages: search, create / edit / delete, snackbars       |
+| `commons/text.ts`             | Small text helpers                                                         |
+| `services/dialogs.service.ts` | Opens form dialogs (full screen on phones) and confirmations               |
+| `services/notify.service.ts`  | `MatSnackBar` wrapper for success and error messages                       |
+| `services/viewport.service.ts`| Phone breakpoint (`< 760 px`) as a signal                                  |
+| `errors/http-error.ts`        | Turns `HttpErrorResponse` / `ProblemDetails` into a readable message       |
 | `form-dialog/`                | `EntityFormDialog` base class and the dialog shell (title, actions, saving) |
 | `data-table/`                 | Generic `MatTable` with sort, paginator, filter, actions column and states |
 | `page-header/`                | Crumb, title, description and "New …" button (FAB on phones)               |
 | `search-field/`               | Search input bound to the page query                                       |
 | `confirm-dialog/`             | "Delete X?" confirmation                                                   |
 | `avatar/`                     | Photo or initials avatar                                                   |
-| `dialogs.service.ts`          | Opens form dialogs (full screen on phones) and confirmations               |
-| `notify.service.ts`           | `MatSnackBar` wrapper for success and error messages                       |
-| `http-error.ts`               | Turns `HttpErrorResponse` / `ProblemDetails` into a readable message       |
-| `viewport.service.ts`         | Phone breakpoint (`< 760 px`) as a signal                                  |
-| `text.ts`                     | Small text helpers                                                         |
 
 ## Architecture
 

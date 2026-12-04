@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } from '@angular/core';
-import { initials } from '../text';
+import { initials } from '../commons/text';
 
 /** Tonal background / foreground pairs, picked by a hash of the name. */
 const TONES: [string, string][] = [

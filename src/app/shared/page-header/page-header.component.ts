@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { ViewportService } from '../viewport.service';
+import { ViewportService } from '../services/viewport.service';
 
 /**
  * Page title block: breadcrumb, title, description and the "New …" action.

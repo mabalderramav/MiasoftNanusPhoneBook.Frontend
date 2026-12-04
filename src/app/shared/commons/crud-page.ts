@@ -1,7 +1,7 @@
 import { computed, Directive, inject, signal, Type } from '@angular/core';
-import { CrudStore } from '../store/crud.store';
-import { DialogsService } from './dialogs.service';
-import { NotifyService } from './notify.service';
+import { CrudStore } from '../../store/crud.store';
+import { DialogsService } from '../services/dialogs.service';
+import { NotifyService } from '../services/notify.service';
 import { capitalize } from './text';
 
 /**

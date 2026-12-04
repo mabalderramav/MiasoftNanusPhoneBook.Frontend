@@ -1,6 +1,6 @@
 import { inject, Service } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { httpErrorMessage } from './http-error';
+import { httpErrorMessage } from '../errors/http-error';
 
 /** Thin wrapper over MatSnackBar for success and error feedback. */
 @Service()

@@ -6,7 +6,7 @@ import { Profile, PROFILE_NAME_SUGGESTIONS } from '../../../model/profile';
 import { ProfileStore } from '../../../store/profile.store';
 import { EntityFormDialog } from '../../../shared/form-dialog/entity-form-dialog';
 import { FormDialogShellComponent } from '../../../shared/form-dialog/form-dialog-shell.component';
-import { emptyToNull, nullToEmpty } from '../../../shared/text';
+import { emptyToNull, nullToEmpty } from '../../../shared/commons/text';
 
 interface ProfileModel {
   profileName: string;

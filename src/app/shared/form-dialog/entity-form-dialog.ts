@@ -1,8 +1,8 @@
 import { Directive, inject, signal } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { FieldTree, submit } from '@angular/forms/signals';
-import { FormDialogData } from '../dialogs.service';
-import { NotifyService } from '../notify.service';
+import { FormDialogData } from '../services/dialogs.service';
+import { NotifyService } from '../services/notify.service';
 
 /**
  * Base class for entity form dialogs. Subclasses define the Signal Forms `form` and `persist()`;

@@ -4,7 +4,7 @@
 | ----------- | --------------------------------------------------------------------- |
 | **Status**  | Implemented (in MN-15). This spec now documents the code; one gap is open (§8) |
 | **Date**    | 2026-12-03 (first draft 2026-08-05)                                   |
-| **Scope**   | `src/app/shared/confirm-dialog`, `src/app/shared/dialogs.service.ts`  |
+| **Scope**   | `src/app/shared/confirm-dialog`, `src/app/shared/services/dialogs.service.ts` |
 | **Affects** | `ConfirmDialogComponent`, `DialogsService.confirmDelete()`, `CrudPage.remove()` |
 
 > Specification for the reusable Angular Material confirmation dialog, matched to this project's
