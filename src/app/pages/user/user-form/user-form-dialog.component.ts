@@ -11,11 +11,11 @@ import {
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { Address, UpdateUserRequest, User, USER_STATES } from '../../model/user';
-import { UserStore } from '../../store/user.store';
-import { ProfileStore } from '../../store/profile.store';
-import { EntityFormDialog } from '../../shared/form-dialog/entity-form-dialog';
-import { FormDialogShellComponent } from '../../shared/form-dialog/form-dialog-shell.component';
+import { Address, UpdateUserRequest, User, USER_STATES } from '../../../model/user';
+import { UserStore } from '../../../store/user.store';
+import { ProfileStore } from '../../../store/profile.store';
+import { EntityFormDialog } from '../../../shared/form-dialog/entity-form-dialog';
+import { FormDialogShellComponent } from '../../../shared/form-dialog/form-dialog-shell.component';
 
 /** Minimum password length when creating a user (backend rules unknown; see MN-15 plan §9.3). */
 export const MIN_PASSWORD_LENGTH = 8;

@@ -1,0 +1,35 @@
+<app-form-dialog-shell
+  [title]="isEdit ? 'Edit work area' : 'New work area'"
+  icon="domain"
+  [saveLabel]="isEdit ? 'Save changes' : 'Create work area'"
+  [saving]="saving()"
+  (save)="save()"
+>
+  <div class="form-grid">
+    <mat-form-field>
+      <mat-label>Code</mat-label>
+      <input
+        matInput
+        [formField]="form.code"
+        list="work-area-code-options"
+        placeholder="RRHH"
+        (change)="suggestName()"
+      />
+      <datalist id="work-area-code-options">
+        @for (option of suggestions; track option.code) {
+          <option [value]="option.code">{{ option.name }}</option>
+        }
+      </datalist>
+      <mat-error>Code is required</mat-error>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Name</mat-label>
+      <input matInput [formField]="form.name" placeholder="Recursos Humanos" />
+      <mat-error>Name is required</mat-error>
+    </mat-form-field>
+    <mat-form-field class="full">
+      <mat-label>Description</mat-label>
+      <textarea matInput [formField]="form.description" rows="3"></textarea>
+    </mat-form-field>
+  </div>
+</app-form-dialog-shell>

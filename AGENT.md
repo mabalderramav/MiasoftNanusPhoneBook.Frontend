@@ -57,7 +57,8 @@ src/
     ├── shared/                 # CrudPage, EntityFormDialog, data-table, page-header, dialogs, notify, …
     └── pages/
         ├── layout/             # Toolbar + responsive mat-sidenav + <router-outlet>
-        └── <entity>/           # <entity>.component (list page) + <entity>-form-dialog.component
+        └── <entity>/           # <entity>.component (list page)
+            └── <entity>-form/  # <entity>-form-dialog.component (create / edit dialog)
 ```
 
 Entity folders: `agenda`, `location`, `profile`, `user`, `workarea`, `workstation`. Routes are plural
@@ -96,7 +97,7 @@ an entity.
 - Template: `app-page-header` + `app-search-field` + `app-data-table` with a `TableColumn<T>[]` definition
   (`kind: 'code' | 'mono'` for styled values).
 
-### Form dialog (`pages/<entity>/<entity>-form-dialog.component.ts`)
+### Form dialog (`pages/<entity>/<entity>-form/<entity>-form-dialog.component.ts`)
 - Extends `EntityFormDialog<T, TModel>`: a `model = signal<TModel>(…)` seeded from `this.item`, a
   `form = form(this.model, schema)` with `required` / `email` / `minLength` validators, and `persist()`
   that trims values and calls `store.update(id, body)` or `store.create(body)`.
@@ -115,9 +116,11 @@ an entity.
 
 - Standalone components, `inject()` (no constructor DI except `super(...)` in stores),
   `ChangeDetectionStrategy.OnPush`, new control flow (`@if`, `@for`, `@switch`). **No NgModules.**
-- Components use three files: `<name>.component.ts` (`templateUrl` / `styleUrl`), `.html` and `.css`.
-  No inline `template:` / `styles:`. `shared/` follows this rule (MN-51); `shared/data-table` is the
-  reference. Some page form dialogs are still inline; split them when you touch them.
+- One file per responsibility: `<name>.component.ts` (`templateUrl` / `styleUrl`), `.html` and `.css`.
+  No inline `template:` / `styles:`. Add the `.css` + `styleUrl` only when the component has styles of
+  its own; never commit an empty `.css` (form dialogs have none: they use the global `.form-grid` /
+  `.full` / `.section` classes from `styles.css`). `shared/` (MN-51) and `pages/` (MN-52) follow this
+  rule; `shared/data-table` is the reference.
 - Signals are prefixed with `$` when exposed as public/protected state (`$items`, `$isPhone`, `$navOpen`).
 - Component members used only by the template are `protected`; injected dependencies are `private readonly`.
 - JSDoc comment (`/** … */`) on every exported type, class and public method. The code documents
@@ -136,7 +139,8 @@ an entity.
 2. **Service**: `ng g s services/<name> --skip-tests`, extend `GenericService`, set `url`.
 3. **Store**: extend `CrudStore`.
 4. **Page**: `ng g c pages/<name> --skip-tests`, extend `CrudPage`, define columns.
-5. **Form dialog**: extend `EntityFormDialog` with a Signal Forms schema.
+5. **Form dialog**: `ng g c pages/<name>/<name>-form/<name>-form-dialog --skip-tests`, extend
+   `EntityFormDialog` with a Signal Forms schema.
 6. **Route + nav**: lazy route with a `title` in `app.routes.ts`, and a `NavItem` in
    `pages/layout/layout.component.ts` (Directory or Catalogs group).
 7. Add specs for non-trivial logic (mappers, form validation/payload), run `ng build` and `ng test`, and

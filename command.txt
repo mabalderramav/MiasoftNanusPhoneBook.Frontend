@@ -24,6 +24,9 @@ ng g c pages/workstation --skip-tests
 ng g c pages/agenda --skip-tests
 ng g c pages/layout --skip-tests
 
+# generate an entity form dialog in its own folder (MN-52), e.g. location
+ng g c pages/location/location-form/location-form-dialog --skip-tests
+
 # generate service from location
 ng g s services/location --skip-tests
 

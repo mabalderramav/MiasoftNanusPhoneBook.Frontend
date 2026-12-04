@@ -5,7 +5,7 @@ import { CrudPage } from '../../shared/crud-page';
 import { DataTableComponent, TableColumn } from '../../shared/data-table/data-table.component';
 import { PageHeaderComponent } from '../../shared/page-header/page-header.component';
 import { SearchFieldComponent } from '../../shared/search-field/search-field.component';
-import { LocationFormDialogComponent } from './location-form-dialog.component';
+import { LocationFormDialogComponent } from './location-form/location-form-dialog.component';
 
 /**
  * Locations catalog: searchable, sortable, paginated table with create, edit and delete.

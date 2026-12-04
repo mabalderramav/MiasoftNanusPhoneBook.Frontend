@@ -16,7 +16,7 @@ import { DataTableComponent, TableColumn } from '../../shared/data-table/data-ta
 import { PageHeaderComponent } from '../../shared/page-header/page-header.component';
 import { SearchFieldComponent } from '../../shared/search-field/search-field.component';
 import { ViewportService } from '../../shared/viewport.service';
-import { AgendaFormDialogComponent } from './agenda-form-dialog.component';
+import { AgendaFormDialogComponent } from './agenda-form/agenda-form-dialog.component';
 
 export type AgendaView = 'cards' | 'table';
 

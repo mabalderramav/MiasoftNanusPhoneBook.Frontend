@@ -1,0 +1,36 @@
+<app-form-dialog-shell
+  [title]="isEdit ? 'Edit workstation' : 'New workstation'"
+  icon="desk"
+  [saveLabel]="isEdit ? 'Save changes' : 'Create workstation'"
+  [saving]="saving()"
+  (save)="save()"
+>
+  <div class="form-grid">
+    <mat-form-field>
+      <mat-label>Code</mat-label>
+      <input matInput [formField]="form.code" placeholder="WS-TEC-03" />
+      <mat-error>Code is required</mat-error>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Name</mat-label>
+      <input matInput [formField]="form.name" />
+      <mat-error>Name is required</mat-error>
+    </mat-form-field>
+    <mat-form-field class="full">
+      <mat-label>Work area</mat-label>
+      <mat-select [formField]="form.workAreaId">
+        @for (area of workAreas.$items(); track area.id) {
+          <mat-option [value]="area.id">{{ area.code }} — {{ area.name }}</mat-option>
+        }
+      </mat-select>
+      @if (!workAreas.$count()) {
+        <mat-hint>No work areas yet. Create one first.</mat-hint>
+      }
+      <mat-error>Work area is required</mat-error>
+    </mat-form-field>
+    <mat-form-field class="full">
+      <mat-label>Description</mat-label>
+      <textarea matInput [formField]="form.description" rows="3"></textarea>
+    </mat-form-field>
+  </div>
+</app-form-dialog-shell>
