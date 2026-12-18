@@ -160,7 +160,7 @@ export class AgendaComponent extends CrudPage<Agenda> {
   }
 
   protected photoUrl(entry: Agenda): string | null {
-    return entry.imagePath ? this.store.photoUrl(entry.id) : null;
+    return this.store.photoUrl(entry);
   }
 
   protected workAreaCode(entry: Agenda): string {

@@ -1,4 +1,4 @@
-import { Agenda, toAgendaRequest } from './agenda';
+import { Agenda, AGENDA_PHOTO_MAX_BYTES, toAgendaRequest, validateAgendaPhoto } from './agenda';
 import { agendaSearchText, telHref } from '../pages/agenda/agenda.component';
 
 const entry: Agenda = {
@@ -48,5 +48,30 @@ describe('Agenda mapping', () => {
     expect(text).toContain('1206');
     expect(text).toContain('hr manager');
     expect(text).toContain('b-n-206');
+  });
+});
+
+describe('validateAgendaPhoto', () => {
+  it('accepts JPG, PNG and WebP up to 2 MB, in any letter case', () => {
+    for (const name of ['a.jpg', 'a.jpeg', 'a.png', 'a.webp', 'A.JPG', 'my.photo.WebP']) {
+      expect(validateAgendaPhoto({ name, size: 1024 })).toBeNull();
+    }
+    expect(validateAgendaPhoto({ name: 'a.png', size: AGENDA_PHOTO_MAX_BYTES })).toBeNull();
+  });
+
+  it('rejects other formats and names without an extension', () => {
+    expect(validateAgendaPhoto({ name: 'a.gif', size: 1024 })).toBe(
+      'Choose a JPG, PNG or WebP image.',
+    );
+    expect(validateAgendaPhoto({ name: 'photo', size: 1024 })).toBe(
+      'Choose a JPG, PNG or WebP image.',
+    );
+  });
+
+  it('rejects empty files and files over 2 MB', () => {
+    expect(validateAgendaPhoto({ name: 'a.png', size: 0 })).toBe('The file is empty.');
+    expect(validateAgendaPhoto({ name: 'a.png', size: AGENDA_PHOTO_MAX_BYTES + 1 })).toBe(
+      'The photo is larger than 2 MB.',
+    );
   });
 });

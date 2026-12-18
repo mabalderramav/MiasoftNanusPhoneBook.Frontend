@@ -12,9 +12,13 @@ export class NotifyService {
     this.snackBar.open(message, 'OK', { duration: 3000 });
   }
 
-  /** Shows an error message extracted from an HTTP error (or any error). */
-  error(error: unknown) {
-    this.snackBar.open(httpErrorMessage(error), 'Close', {
+  /**
+   * Shows an error message extracted from an HTTP error (or any error), optionally preceded by
+   * `context` ("Contact saved, but the photo could not be updated: …").
+   */
+  error(error: unknown, context?: string) {
+    const message = httpErrorMessage(error);
+    this.snackBar.open(context ? `${context}: ${message}` : message, 'Close', {
       duration: 6000,
       politeness: 'assertive',
     });

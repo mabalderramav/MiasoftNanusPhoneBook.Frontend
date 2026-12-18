@@ -3,10 +3,13 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { FieldTree, submit } from '@angular/forms/signals';
 import { FormDialogData } from '../services/dialogs.service';
 import { NotifyService } from '../services/notify.service';
+import { PartialSaveError } from '../errors/partial-save-error';
 
 /**
  * Base class for entity form dialogs. Subclasses define the Signal Forms `form` and `persist()`;
  * `save()` validates, persists, shows backend errors and closes the dialog with `true` on success.
+ * When `persist()` throws a `PartialSaveError`, the dialog closes with `false` (no success message)
+ * and shows that error.
  */
 @Directive()
 export abstract class EntityFormDialog<T, TModel> {
@@ -34,7 +37,12 @@ export abstract class EntityFormDialog<T, TModel> {
         await this.persist();
         this.dialogRef.close(true);
       } catch (error) {
-        this.notify.error(error);
+        if (error instanceof PartialSaveError) {
+          this.dialogRef.close(false);
+          this.notify.error(error.reason, error.message);
+        } else {
+          this.notify.error(error);
+        }
       } finally {
         this.saving.set(false);
       }
