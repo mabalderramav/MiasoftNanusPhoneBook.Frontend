@@ -1,4 +1,5 @@
 import { Location } from './location';
+import { PageFilters, PageSort } from './paged-response';
 import { UserSummary } from './user';
 import { Workstation } from './workstation';
 
@@ -95,36 +96,22 @@ export const AGENDA_FILTER_ALL = 'all';
 /** Quick filter that shows only enabled entries. Any other value is a location id. */
 export const AGENDA_FILTER_ENABLED = 'enabled';
 
-/** Text searched by the agenda search box. */
-export function agendaSearchText(entry: Agenda): string {
-  return [
-    entry.code,
-    entry.fullName,
-    entry.email,
-    entry.directLine,
-    entry.internal,
-    entry.corporate,
-    entry.directAccess,
-    entry.workstation?.name,
-    entry.workstation?.code,
-    entry.location?.code,
-    entry.userCreated?.userName,
-  ]
-    .filter((part) => !!part)
-    .join(' ')
-    .toLowerCase();
-}
+/** Order of the agenda until the user chooses another one. */
+export const AGENDA_DEFAULT_SORT: PageSort = { sortBy: 'fullName', descending: false };
 
 /**
- * Entries that match both the search text and the quick filter (`all`, `enabled` or a location
- * id), in their original order.
+ * Backend parameters for the search text and the quick filter (`all`, `enabled` or a location id).
+ * Parameters that are not used are left out.
  */
-export function filterAgendas(items: Agenda[], query: string, chip: string): Agenda[] {
-  const text = query.trim().toLowerCase();
-  return items.filter((entry) => {
-    const matchesChip =
-      chip === AGENDA_FILTER_ALL ||
-      (chip === AGENDA_FILTER_ENABLED ? entry.enabled : entry.location?.id === chip);
-    return matchesChip && (!text || agendaSearchText(entry).includes(text));
-  });
+export function toAgendaFilters(search: string, chip: string): PageFilters {
+  const filters: PageFilters = {};
+  if (search) {
+    filters['search'] = search;
+  }
+  if (chip === AGENDA_FILTER_ENABLED) {
+    filters['enabled'] = true;
+  } else if (chip !== AGENDA_FILTER_ALL) {
+    filters['locationId'] = chip;
+  }
+  return filters;
 }

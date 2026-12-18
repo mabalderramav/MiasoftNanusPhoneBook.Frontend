@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { PageSort } from '../../model/paged-response';
 import { DataTableComponent } from './data-table.component';
 
 interface Row {
@@ -44,8 +45,11 @@ describe('DataTableComponent', () => {
     expect(element.querySelector('mat-paginator')).not.toBeNull();
     expect(names()).toEqual(['Delta', 'Alfa', 'Charlie', 'Bravo', 'Foxtrot']);
 
+    const sortChange = vi.fn();
+    fixture.componentInstance.sortChange.subscribe(sortChange);
     await clickHeader();
     expect(names()).toEqual(['Alfa', 'Bravo', 'Charlie', 'Delta', 'Echo']);
+    expect(sortChange).not.toHaveBeenCalled();
 
     fixture.componentRef.setInput('filter', 'golf');
     await fixture.whenStable();
@@ -56,8 +60,26 @@ describe('DataTableComponent', () => {
     const element = await render({ serverPaged: true, filter: 'not a column value' });
     expect(element.querySelector('mat-paginator')).toBeNull();
     expect(names()).toEqual(rows.map((row) => row.name));
+  });
+
+  it('asks the caller to sort the rows it pages', async () => {
+    const element = await render({ serverPaged: true });
+    const order = () => element.querySelector('th')?.getAttribute('aria-sort');
+    const sortChange = vi.fn((sort: PageSort) => fixture.componentRef.setInput('sort', sort));
+    fixture.componentInstance.sortChange.subscribe(sortChange);
+    expect(order()).toBe('none');
 
     await clickHeader();
+    expect(sortChange).toHaveBeenLastCalledWith({ sortBy: 'name', descending: false });
+    expect(order()).toBe('ascending');
+
+    await clickHeader();
+    expect(sortChange).toHaveBeenLastCalledWith({ sortBy: 'name', descending: true });
+    expect(order()).toBe('descending');
+
+    // There is always an order: the third click does not clear it.
+    await clickHeader();
+    expect(sortChange).toHaveBeenLastCalledWith({ sortBy: 'name', descending: false });
     expect(names()).toEqual(rows.map((row) => row.name));
   });
 

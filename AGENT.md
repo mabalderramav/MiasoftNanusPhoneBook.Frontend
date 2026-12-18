@@ -91,8 +91,10 @@ an entity.
 - **A `404` on a list means "empty"** (the backend returns 404 for empty tables). `CrudStore` maps it to
   `[]`; keep that behavior.
 - **Paged endpoints** (`?page=&pageSize=`, MN-62) use `PagedCrudStore` instead; today only Agenda. It adds
-  `$page` (starts at 1), `$pageSize` and `goTo()`. `$items` is only the current page, `$count` is
-  `totalRecords`, and there is no `byId()`. An empty list is a `200` there, so a `404` is a real error.
+  `$page` (starts at 1), `$pageSize`, `goTo()`, `$sort` and `sort()`. To search or filter, override
+  `filters()` (a method, because base fields are created first) and return only the parameters in use.
+  `$items` is only the current page, `$total` the number of matches, `$count` the whole collection (one
+  extra `pageSize=1` request while filtering), and there is no `byId()`. An empty list is a `200` there, so a `404` is a real error.
   Page types and sizes are in `model/paged-response.ts`.
 - Stores are root singletons shared by pages, form selects and the sidenav counts. Don't provide them
   per component.
@@ -184,10 +186,11 @@ an entity.
   (min 8 chars); `UserService.changePassword()` exists but has no screen yet.
 - `User.states` is an integer enum: `1` = Active, `0` = Inactive (`USER_STATES` in `model/user.ts`).
 - Agenda has no authentication context, so `userIdCreated` is picked from a user select in the form.
-- Agenda list (MN-62): the backend cannot search, filter or sort. `AgendaStore` loads the full list
-  (`AgendaService.findAll()`, pages of 100) only while `$query` or `$chip` is active. The page shows `$rows` /
-  `$total` / `$currentPage`, never `$items` directly, and passes `[serverPaged]="true"` to the data table.
-  If the backend gets search parameters, change only the store.
+- Agenda list (MN-102): the backend searches, filters and sorts. `$query` is the text typed and `$search` the
+  text sent, 300 ms later (`debounced()`, experimental in Angular 22; `whenStable()` does not wait for it, so
+  specs wait `SEARCH_DEBOUNCE_MS`). The table gets `[serverPaged]="true"`, `[sort]` and `(sortChange)`. Its
+  column keys are the backend's `sortBy` values: an unknown one answers `400`. Never send an empty
+  `enabled=` or `locationId=` (`500` in Development).
 - Agenda photos (MN-55): `pages/agenda/agenda-form/agenda-photo-field/` picks / previews / removes the
   photo and yields a `PhotoChange` (`keep` | `upload` | `remove`). The form dialog saves the contact
   first, then calls `AgendaStore.applyPhotoChange()`: `PUT /agendas/{id}` also writes `imagePath`, so the
