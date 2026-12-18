@@ -88,3 +88,43 @@ export function toAgendaRequest(agenda: Agenda): AgendaRequest {
     userIdCreated: agenda.userCreated?.id ?? '',
   };
 }
+
+/** Quick filter that shows every entry. */
+export const AGENDA_FILTER_ALL = 'all';
+
+/** Quick filter that shows only enabled entries. Any other value is a location id. */
+export const AGENDA_FILTER_ENABLED = 'enabled';
+
+/** Text searched by the agenda search box. */
+export function agendaSearchText(entry: Agenda): string {
+  return [
+    entry.code,
+    entry.fullName,
+    entry.email,
+    entry.directLine,
+    entry.internal,
+    entry.corporate,
+    entry.directAccess,
+    entry.workstation?.name,
+    entry.workstation?.code,
+    entry.location?.code,
+    entry.userCreated?.userName,
+  ]
+    .filter((part) => !!part)
+    .join(' ')
+    .toLowerCase();
+}
+
+/**
+ * Entries that match both the search text and the quick filter (`all`, `enabled` or a location
+ * id), in their original order.
+ */
+export function filterAgendas(items: Agenda[], query: string, chip: string): Agenda[] {
+  const text = query.trim().toLowerCase();
+  return items.filter((entry) => {
+    const matchesChip =
+      chip === AGENDA_FILTER_ALL ||
+      (chip === AGENDA_FILTER_ENABLED ? entry.enabled : entry.location?.id === chip);
+    return matchesChip && (!text || agendaSearchText(entry).includes(text));
+  });
+}

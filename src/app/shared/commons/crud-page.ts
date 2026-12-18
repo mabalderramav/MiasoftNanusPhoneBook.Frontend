@@ -1,5 +1,5 @@
 import { computed, Directive, inject, signal, Type } from '@angular/core';
-import { CrudStore } from '../../store/crud.store';
+import { EntityStore } from '../../store/entity.store';
 import { DialogsService } from '../services/dialogs.service';
 import { NotifyService } from '../services/notify.service';
 import { capitalize } from './text';
@@ -16,7 +16,7 @@ export abstract class CrudPage<T extends { id: string }> {
   /** Text typed in the search field. */
   protected query = signal('');
 
-  protected abstract readonly store: CrudStore<T, unknown, unknown>;
+  protected abstract readonly store: EntityStore<T, unknown, unknown>;
   /** Form dialog component used to create and edit. */
   protected abstract readonly formDialog: Type<unknown>;
   /** Singular entity name in lower case, e.g. "work area". */

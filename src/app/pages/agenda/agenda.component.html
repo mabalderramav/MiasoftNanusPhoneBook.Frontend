@@ -7,7 +7,7 @@
 
 <div class="pb-toolbar">
   <app-search-field [(query)]="query" placeholder="Search name, extension, workstation…" />
-  <span class="pb-count">{{ $filtered().length }} of {{ $countText() }}</span>
+  <span class="pb-count">{{ store.$total() }} of {{ $countText() }}</span>
   <span class="pb-spacer"></span>
   @if (!$isPhone()) {
     <mat-button-toggle-group
@@ -21,7 +21,7 @@
   }
 </div>
 
-<mat-chip-listbox class="chips" aria-label="Quick filters" [value]="$chip()" (change)="setChip($event.value)">
+<mat-chip-listbox class="chips" aria-label="Quick filters" [value]="store.$chip()" (change)="setChip($event.value)">
   <mat-chip-option [value]="ALL">All</mat-chip-option>
   <mat-chip-option [value]="ENABLED">Enabled</mat-chip-option>
   @for (location of locations.$items(); track location.id) {
@@ -30,24 +30,24 @@
 </mat-chip-listbox>
 
 @if ($isPhone() || $view() === 'cards') {
-  @if (store.$loading()) {
+  @if (store.$listLoading()) {
     <mat-progress-bar mode="indeterminate" aria-label="Loading" />
   }
-  @if (store.$error(); as error) {
+  @if (store.$listError(); as error) {
     <div class="error" role="alert">
       <mat-icon>error</mat-icon>
       <span>{{ error }}</span>
       <button matButton type="button" (click)="store.reload()">Retry</button>
     </div>
   }
-  @if (!store.$loading() && !$filtered().length) {
+  @if (!store.$listLoading() && !store.$listError() && !store.$rows().length) {
     <p class="empty">{{ store.$count() ? 'No contacts match the current filters.' : 'No contacts yet.' }}</p>
   }
 }
 
 @if ($isPhone()) {
   <ul class="phone-list" aria-label="Contacts">
-    @for (entry of $filtered(); track entry.id) {
+    @for (entry of store.$rows(); track entry.id) {
       <li>
         <app-avatar [name]="entry.fullName" [imageUrl]="photoUrl(entry)" [size]="44" />
         <button type="button" class="phone-main" [attr.aria-label]="'Edit ' + entry.fullName" (click)="edit(entry)">
@@ -72,7 +72,7 @@
   </ul>
 } @else if ($view() === 'cards') {
   <div class="cards">
-    @for (entry of $filtered(); track entry.id) {
+    @for (entry of store.$rows(); track entry.id) {
       <mat-card appearance="outlined" class="card">
         <div class="card-head">
           <app-avatar [name]="entry.fullName" [imageUrl]="photoUrl(entry)" [size]="48" />
@@ -120,16 +120,28 @@
 } @else {
   <app-data-table
     label="Agenda"
-    [rows]="$chipFiltered()"
+    [rows]="store.$rows()"
+    [serverPaged]="true"
     [columns]="columns"
     [filter]="query()"
-    [loading]="store.$loading()"
-    [error]="store.$error()"
+    [loading]="store.$listLoading()"
+    [error]="store.$listError()"
     [rowLabel]="rowLabel"
     [minWidth]="1280"
     (edit)="edit($event)"
     (remove)="remove($event)"
     (retry)="store.reload()" />
+}
+
+@if (store.$total()) {
+  <mat-paginator
+    aria-label="Select page of contacts"
+    [length]="store.$total()"
+    [pageIndex]="store.$currentPage() - 1"
+    [pageSize]="store.$pageSize()"
+    [pageSizeOptions]="pageSizeOptions"
+    [showFirstLastButtons]="!$isPhone()"
+    (page)="store.goTo($event.pageIndex + 1, $event.pageSize)" />
 }
 
 <ng-template #phone let-number>

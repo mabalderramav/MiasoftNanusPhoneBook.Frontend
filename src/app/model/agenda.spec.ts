@@ -1,5 +1,14 @@
-import { Agenda, AGENDA_PHOTO_MAX_BYTES, toAgendaRequest, validateAgendaPhoto } from './agenda';
-import { agendaSearchText, telHref } from '../pages/agenda/agenda.component';
+import {
+  Agenda,
+  AGENDA_FILTER_ALL,
+  AGENDA_FILTER_ENABLED,
+  AGENDA_PHOTO_MAX_BYTES,
+  agendaSearchText,
+  filterAgendas,
+  toAgendaRequest,
+  validateAgendaPhoto,
+} from './agenda';
+import { telHref } from '../pages/agenda/agenda.component';
 
 const entry: Agenda = {
   id: 'a1',
@@ -48,6 +57,45 @@ describe('Agenda mapping', () => {
     expect(text).toContain('1206');
     expect(text).toContain('hr manager');
     expect(text).toContain('b-n-206');
+  });
+});
+
+describe('filterAgendas', () => {
+  const luis: Agenda = {
+    ...entry,
+    id: 'a2',
+    fullName: 'Luis Robles',
+    email: 'luis@example.com',
+    enabled: false,
+    internal: '3300',
+    directLine: null,
+    directAccess: null,
+    location: { id: 'l2', code: 'B-S-101', description: 'Floor 1' },
+  };
+  const items = [entry, luis];
+  const ids = (query: string, chip: string) =>
+    filterAgendas(items, query, chip).map((item) => item.id);
+
+  it('returns every entry, in order, without search or filter', () => {
+    expect(ids('', AGENDA_FILTER_ALL)).toEqual(['a1', 'a2']);
+    expect(ids('   ', AGENDA_FILTER_ALL)).toEqual(['a1', 'a2']);
+  });
+
+  it('searches by name, email and extension, ignoring case and outer spaces', () => {
+    expect(ids(' ROBLES ', AGENDA_FILTER_ALL)).toEqual(['a2']);
+    expect(ids('ana@example', AGENDA_FILTER_ALL)).toEqual(['a1']);
+    expect(ids('3300', AGENDA_FILTER_ALL)).toEqual(['a2']);
+  });
+
+  it('filters by enabled state and by location', () => {
+    expect(ids('', AGENDA_FILTER_ENABLED)).toEqual(['a1']);
+    expect(ids('', 'l2')).toEqual(['a2']);
+    expect(ids('', 'unknown')).toEqual([]);
+  });
+
+  it('applies the search and the filter together', () => {
+    expect(ids('robles', 'l2')).toEqual(['a2']);
+    expect(ids('robles', AGENDA_FILTER_ENABLED)).toEqual([]);
   });
 });
 

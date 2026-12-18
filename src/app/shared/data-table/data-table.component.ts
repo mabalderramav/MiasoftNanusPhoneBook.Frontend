@@ -35,7 +35,7 @@ export interface TableColumn<T> {
 
 /**
  * Generic MatTable with sorting, pagination, text filtering, an actions column and loading /
- * error / empty states. Rows must have a string `id`.
+ * error / empty states. Rows must have a string `id`. Set `serverPaged` when the caller pages them.
  */
 @Component({
   selector: 'app-data-table',
@@ -64,6 +64,11 @@ export class DataTableComponent<T extends { id: string }> {
   readonly minWidth = input(640);
   /** Names a row in the edit / delete button labels. */
   readonly rowLabel = input<(row: T) => string>((row) => row.id);
+  /**
+   * The rows are already one page, filtered and ordered by the caller. The table shows them as they
+   * are: no paginator, no sorting, and `filter` is only used in the empty text.
+   */
+  readonly serverPaged = input(false);
 
   readonly edit = output<T>();
   readonly remove = output<T>();
@@ -91,7 +96,7 @@ export class DataTableComponent<T extends { id: string }> {
       this.dataSource.data = this.rows();
     });
     effect(() => {
-      this.dataSource.filter = this.filter().trim().toLowerCase();
+      this.dataSource.filter = this.serverPaged() ? '' : this.filter().trim().toLowerCase();
       this.dataSource.paginator?.firstPage();
     });
   }

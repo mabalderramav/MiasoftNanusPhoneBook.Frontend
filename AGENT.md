@@ -53,7 +53,7 @@ src/
     ├── app.routes.ts           # One lazy loadComponent route per menu option, default → /agenda
     ├── model/                  # Interfaces per entity: read model + request types (+ small mappers)
     ├── services/               # GenericService<T, TCreate, TUpdate> + one service per entity (URL only)
-    ├── store/                  # CrudStore<T, TCreate, TUpdate> + one root store per entity
+    ├── store/                  # CrudStore / PagedCrudStore (both extend EntityStore) + one root store per entity
     ├── shared/                 # One folder per component (data-table, page-header, form-dialog, …) +
     │                           # commons/ (CrudPage, text), services/ (dialogs, notify, viewport), errors/
     └── pages/
@@ -90,6 +90,10 @@ an entity.
   `update()`, `remove()` that reload the list on success.
 - **A `404` on a list means "empty"** (the backend returns 404 for empty tables). `CrudStore` maps it to
   `[]`; keep that behavior.
+- **Paged endpoints** (`?page=&pageSize=`, MN-62) use `PagedCrudStore` instead; today only Agenda. It adds
+  `$page` (starts at 1), `$pageSize` and `goTo()`. `$items` is only the current page, `$count` is
+  `totalRecords`, and there is no `byId()`. An empty list is a `200` there, so a `404` is a real error.
+  Page types and sizes are in `model/paged-response.ts`.
 - Stores are root singletons shared by pages, form selects and the sidenav counts. Don't provide them
   per component.
 
@@ -180,6 +184,10 @@ an entity.
   (min 8 chars); `UserService.changePassword()` exists but has no screen yet.
 - `User.states` is an integer enum: `1` = Active, `0` = Inactive (`USER_STATES` in `model/user.ts`).
 - Agenda has no authentication context, so `userIdCreated` is picked from a user select in the form.
+- Agenda list (MN-62): the backend cannot search, filter or sort. `AgendaStore` loads the full list
+  (`AgendaService.findAll()`, pages of 100) only while `$query` or `$chip` is active. The page shows `$rows` /
+  `$total` / `$currentPage`, never `$items` directly, and passes `[serverPaged]="true"` to the data table.
+  If the backend gets search parameters, change only the store.
 - Agenda photos (MN-55): `pages/agenda/agenda-form/agenda-photo-field/` picks / previews / removes the
   photo and yields a `PhotoChange` (`keep` | `upload` | `remove`). The form dialog saves the contact
   first, then calls `AgendaStore.applyPhotoChange()`: `PUT /agendas/{id}` also writes `imagePath`, so the
