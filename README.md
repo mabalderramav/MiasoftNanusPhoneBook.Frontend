@@ -32,6 +32,8 @@ people sit (locations, work areas, workstations) and the users and profiles that
 - **Agenda (directory)**: contacts with phone lines (direct line, internal, corporate, direct access),
   workstation, location and status. Card view or table view (the choice is remembered), filter chips, a
   phone-friendly list with `tel:` / `mailto:` links, and photos or initials as avatars.
+- **Contact photos**: choose, preview, replace or remove a contact's photo in the Agenda form dialog
+  (JPG, PNG or WebP, up to 2 MB). The photo is uploaded after the contact is saved.
 - **Catalogs**: Locations, Profiles, Users, Work areas and Workstations.
 - **Full CRUD on every page**: searchable, sortable and paginated tables; create and edit dialogs with
   validation; delete with confirmation; snackbar feedback.
@@ -144,7 +146,7 @@ The frontend calls `${environment.HOST}/api/v1/<resource>`. Every resource expos
 
 | Resource     | Base path              | Extra endpoints used or available                                   |
 |--------------|------------------------|---------------------------------------------------------------------|
-| Agenda       | `/api/v1/agendas`      | `GET /{id}/photo` (avatar); `PATCH /{id}`, `PUT/DELETE /{id}/photo` |
+| Agenda       | `/api/v1/agendas`      | `GET/PUT/DELETE /{id}/photo` (avatar, upload, remove); `PATCH /{id}` |
 | Location     | `/api/v1/locations`    | —                                                                   |
 | Profile      | `/api/v1/profiles`     | —                                                                   |
 | User         | `/api/v1/users`        | `PUT /{id}/password` (`UserService.changePassword()`), `PATCH /{id}` |
@@ -153,6 +155,18 @@ The frontend calls `${environment.HOST}/api/v1/<resource>`. Every resource expos
 
 The backend's OpenAPI document at `http://localhost:5300/openapi/v1.json` is the source of truth for
 field names and types (also browsable at `/scalar`).
+
+Agenda photos:
+
+- `PUT /{id}/photo` takes `multipart/form-data` with one field, `photo`. The backend checks the file
+  name extension (`.jpg`, `.jpeg`, `.png`, `.webp`) and the size (2 MB); the frontend checks the same
+  before sending.
+- Every upload stores a new file and changes `imagePath`, so the avatar URL carries `?v=<imagePath>`
+  to skip the browser cache.
+- `PUT /{id}` also writes `imagePath`. The form dialog therefore sends the contact's current
+  `imagePath` unchanged and applies the photo change **after** saving the contact.
+- `DELETE /{id}/photo` (and `DELETE /{id}`) need the admin `X-Api-Key` header; see
+  [Configuration](#configuration).
 
 ## Getting started
 
@@ -174,15 +188,20 @@ Open `http://localhost:4200/`. The app reloads whenever a source file changes.
 
 ## Configuration
 
-The backend base URL is set in `src/environments/`:
+The backend base URL and the admin API key are set in `src/environments/`:
 
-| File                         | Used by                          | `HOST`                  |
-|------------------------------|----------------------------------|-------------------------|
-| `environment.development.ts` | `ng serve`, development builds   | `http://localhost:5300` |
-| `environment.ts`             | `ng build` (production, default) | `http://localhost:5305` |
+| File                         | Used by                          | `HOST`                  | `ADMIN_API_KEY`         |
+|------------------------------|----------------------------------|-------------------------|-------------------------|
+| `environment.development.ts` | `ng serve`, development builds   | `http://localhost:5300` | `your-admin-token-dev`  |
+| `environment.ts`             | `ng build` (production, default) | `http://localhost:5305` | empty (set it)          |
 
 `angular.json` swaps the files through `fileReplacements` in the `development` configuration. Update
-`environment.ts` to the real backend URL before deploying a production build.
+`environment.ts` to the real backend URL and admin key before deploying a production build.
+
+`ADMIN_API_KEY` is sent as `X-Api-Key` on admin-only calls (today: deleting a contact's photo). It must
+match the backend's `TokenAdmin`. **Known limitation:** the key is compiled into the JavaScript bundle, so
+anyone who can open the app can read it. This is acceptable for an internal tool only; real
+authentication is a backend change.
 
 ## Scripts
 
@@ -210,8 +229,10 @@ ng test
 ```
 
 Unit tests run with Vitest in jsdom. They cover the generic HTTP service (URLs and methods), the CRUD store
-(404 → empty list, reload after mutations), the Agenda read → write mapper, form dialogs (validation and
-submit payload for Location and User), the Location page and the app shell.
+(404 → empty list, reload after mutations), the Agenda read → write mapper and photo validation, the
+Agenda photo endpoints and store operations, the photo field (validation, preview, remove / undo), form
+dialogs (validation and submit payload for Location, User and Agenda, including the contact → photo
+save order), the Location page and the app shell.
 
 There is no end-to-end test setup yet.
 

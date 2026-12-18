@@ -47,7 +47,7 @@ src/
 ├── _theme-colors.scss          # Generated teal palette (ng generate @angular/material:theme-color)
 ├── material-theme.scss         # mat.theme() — Roboto, density 0, light color scheme
 ├── styles.css                  # Tailwind import + shared global classes (.pb-*, .code, .status, .form-grid…)
-├── environments/               # environment.HOST — backend base URL
+├── environments/               # environment.HOST — backend base URL; ADMIN_API_KEY — X-Api-Key
 └── app/
     ├── app.config.ts           # Router (withComponentInputBinding), HttpClient, Material Symbols font set
     ├── app.routes.ts           # One lazy loadComponent route per menu option, default → /agenda
@@ -80,7 +80,8 @@ an entity.
 ### Service (`services/<entity>.service.ts`)
 - `@Service()` class extending `GenericService<T, TCreate, TUpdate>`. It only sets
   `` protected override url = `${environment.HOST}/api/v1/<plural-resource>` `` and adds endpoint-specific
-  methods (e.g. `AgendaService.photoUrl()`, `UserService.changePassword()`).
+  methods (e.g. `AgendaService.photoUrl()` / `getPhoto()` / `uploadPhoto()` / `deletePhoto()`,
+  `UserService.changePassword()`).
 - `@Service()` (Angular 22) is root-provided. Abstract bases use `@Service({ autoProvided: false })`.
 
 ### Store (`store/<entity>.store.ts`)
@@ -179,7 +180,16 @@ an entity.
   (min 8 chars); `UserService.changePassword()` exists but has no screen yet.
 - `User.states` is an integer enum: `1` = Active, `0` = Inactive (`USER_STATES` in `model/user.ts`).
 - Agenda has no authentication context, so `userIdCreated` is picked from a user select in the form.
-- Agenda photo upload (`PUT /agendas/{id}/photo`) is not built. Cards show `GET /agendas/{id}/photo` when
-  `imagePath` is set, otherwise initials.
+- Agenda photos (MN-55): `pages/agenda/agenda-form/agenda-photo-field/` picks / previews / removes the
+  photo and yields a `PhotoChange` (`keep` | `upload` | `remove`). The form dialog saves the contact
+  first, then calls `AgendaStore.applyPhotoChange()`: `PUT /agendas/{id}` also writes `imagePath`, so the
+  dialog sends the current `imagePath` unchanged and never runs the contact update after an upload. If
+  only the photo step fails, `persist()` throws `PartialSaveError` (`shared/errors/`): the dialog closes
+  without the success snackbar and shows "Contact saved, but the photo could not be updated: …".
+- Avatars use `AgendaStore.photoUrl(entry)`, which adds `?v=<imagePath>` (a new file name on every upload)
+  so replaced photos are not served from the browser cache.
+- `DELETE /agendas/{id}/photo` and `DELETE /agendas/{id}` need `X-Api-Key` = `environment.ADMIN_API_KEY`
+  (dev: `your-admin-token-dev`). The key ships in the bundle; it is a known limitation. Contact delete
+  does not send it yet, so it answers 401.
 - Deleting a record that is still referenced (e.g. a work area used by workstations) fails on the backend;
   the UI only shows the error message.

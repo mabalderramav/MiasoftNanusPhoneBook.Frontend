@@ -35,6 +35,42 @@ export interface AgendaRequest {
   userIdCreated: string;
 }
 
+/** Largest photo the backend accepts (`PUT /api/v1/agendas/{id}/photo`): 2 MB. */
+export const AGENDA_PHOTO_MAX_BYTES = 2 * 1024 * 1024;
+
+/** File extensions the backend accepts for a photo. It checks the file name, not the MIME type. */
+export const AGENDA_PHOTO_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp'] as const;
+
+/** Value for the `accept` attribute of the photo file input. */
+export const AGENDA_PHOTO_ACCEPT = [
+  ...AGENDA_PHOTO_EXTENSIONS,
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+].join(',');
+
+/**
+ * Checks a photo against the backend rules before uploading it.
+ * Returns a user-facing error message, or null when the file can be uploaded.
+ */
+export function validateAgendaPhoto(file: { name: string; size: number }): string | null {
+  const dot = file.name.lastIndexOf('.');
+  const extension = dot >= 0 ? file.name.slice(dot).toLowerCase() : '';
+  if (!(AGENDA_PHOTO_EXTENSIONS as readonly string[]).includes(extension)) {
+    return 'Choose a JPG, PNG or WebP image.';
+  }
+  if (file.size <= 0) {
+    return 'The file is empty.';
+  }
+  if (file.size > AGENDA_PHOTO_MAX_BYTES) {
+    return 'The photo is larger than 2 MB.';
+  }
+  return null;
+}
+
+/** What to do with a contact's photo when the form is saved. */
+export type PhotoChange = { kind: 'keep' } | { kind: 'upload'; file: File } | { kind: 'remove' };
+
 /** Maps the read model to the write model (used when editing an existing entry). */
 export function toAgendaRequest(agenda: Agenda): AgendaRequest {
   return {

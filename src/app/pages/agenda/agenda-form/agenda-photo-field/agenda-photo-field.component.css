@@ -1,0 +1,46 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.label {
+  font: var(--mat-sys-title-small);
+  color: var(--mat-sys-primary);
+}
+
+.status {
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.actions button {
+  min-height: 44px;
+}
+
+.error {
+  margin: 0;
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-error);
+}
+
+@media (max-width: 479px) {
+  :host {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
