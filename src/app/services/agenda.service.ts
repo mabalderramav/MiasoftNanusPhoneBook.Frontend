@@ -1,13 +1,38 @@
 import { Service } from '@angular/core';
 import { HttpHeaders } from '@angular/common/http';
+import { forkJoin, map, Observable, of, switchMap } from 'rxjs';
 import { GenericService } from './generic.service';
 import { Agenda, AgendaRequest } from '../model/agenda';
+import { MAX_PAGE_SIZE, PagedResponse } from '../model/paged-response';
 import { environment } from '../../environments/environment';
 
 /** CRUD operations for agenda entries (`/api/v1/agendas`) and their photo. */
 @Service()
 export class AgendaService extends GenericService<Agenda, AgendaRequest> {
   protected override url = `${environment.HOST}/api/v1/agendas`;
+
+  /** Gets one page of entries, ordered by full name. `page` starts at 1. */
+  findPage(page: number, pageSize: number): Observable<PagedResponse<Agenda>> {
+    return this.httpClient.get<PagedResponse<Agenda>>(this.url, { params: { page, pageSize } });
+  }
+
+  /**
+   * Gets every entry, ordered by full name. The endpoint only returns pages, so this reads the
+   * first one with the largest size and then the remaining ones in parallel.
+   */
+  override findAll(): Observable<Agenda[]> {
+    return this.findPage(1, MAX_PAGE_SIZE).pipe(
+      switchMap((first) => {
+        if (first.totalPages <= 1) {
+          return of(first.data);
+        }
+        const rest = Array.from({ length: first.totalPages - 1 }, (_, index) =>
+          this.findPage(index + 2, MAX_PAGE_SIZE),
+        );
+        return forkJoin(rest).pipe(map((pages) => [first, ...pages].flatMap((page) => page.data)));
+      }),
+    );
+  }
 
   /**
    * URL of an entry's photo (`GET /api/v1/agendas/{id}/photo`). Pass the entry's `imagePath` as

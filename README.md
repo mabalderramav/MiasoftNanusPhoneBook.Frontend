@@ -31,7 +31,8 @@ people sit (locations, work areas, workstations) and the users and profiles that
 
 - **Agenda (directory)**: contacts with phone lines (direct line, internal, corporate, direct access),
   workstation, location and status. Card view or table view (the choice is remembered), filter chips, a
-  phone-friendly list with `tel:` / `mailto:` links, and photos or initials as avatars.
+  phone-friendly list with `tel:` / `mailto:` links, and photos or initials as avatars. Every layout is
+  paginated by the backend, with a selectable page size (5, 10, 25, 50 or 100; 10 by default).
 - **Contact photos**: choose, preview, replace or remove a contact's photo in the Agenda form dialog
   (JPG, PNG or WebP, up to 2 MB). The photo is uploaded after the contact is saved.
 - **Catalogs**: Locations, Profiles, Users, Work areas and Workstations.
@@ -81,7 +82,7 @@ MiasoftNanusPhoneBook.Frontend/
         ├── app.routes.ts         # Lazy routes, one per menu option
         ├── model/                # Entity interfaces and request types
         ├── services/             # HTTP services (GenericService + one per entity)
-        ├── store/                # Signal stores (CrudStore + one per entity)
+        ├── store/                # Signal stores (CrudStore / PagedCrudStore + one per entity)
         ├── shared/               # Reusable UI and helpers
         └── pages/                # Layout shell + one folder per entity
 ```
@@ -97,7 +98,7 @@ MiasoftNanusPhoneBook.Frontend/
 | `services/viewport.service.ts`| Phone breakpoint (`< 760 px`) as a signal                                  |
 | `errors/http-error.ts`        | Turns `HttpErrorResponse` / `ProblemDetails` into a readable message       |
 | `form-dialog/`                | `EntityFormDialog` base class and the dialog shell (title, actions, saving) |
-| `data-table/`                 | Generic `MatTable` with sort, paginator, filter, actions column and states |
+| `data-table/`                 | Generic `MatTable` with sort, paginator, filter, actions column and states; `serverPaged` turns the first three off |
 | `page-header/`                | Crumb, title, description and "New …" button (FAB on phones)               |
 | `search-field/`               | Search input bound to the page query                                       |
 | `confirm-dialog/`             | "Delete X?" confirmation                                                   |
@@ -121,6 +122,8 @@ Page component (CrudPage)          list, search, actions
   `delete`. Each entity service only sets its URL and adds endpoint-specific calls.
 - **Store**: `CrudStore` loads the list with `httpResource` and exposes `$items`, `$loading`, `$error`,
   `$count`, `byId()`, `reload()` and Promise-based mutations. A `404` on a list is treated as an empty list.
+  `PagedCrudStore` does the same for endpoints that return one page at a time (Agenda): it adds `$page`,
+  `$pageSize` and `goTo()`, and `$count` is the backend's `totalRecords`. Both extend `EntityStore`.
   Stores are root singletons shared by pages, form selects and the navigation counts.
 - **Page**: extends `CrudPage` and declares its table columns, form dialog and entity name.
 - **Form dialog**: extends `EntityFormDialog`, defines a Signal Forms `form(model, schema)` and a
@@ -146,7 +149,7 @@ The frontend calls `${environment.HOST}/api/v1/<resource>`. Every resource expos
 
 | Resource     | Base path              | Extra endpoints used or available                                   |
 |--------------|------------------------|---------------------------------------------------------------------|
-| Agenda       | `/api/v1/agendas`      | `GET/PUT/DELETE /{id}/photo` (avatar, upload, remove); `PATCH /{id}` |
+| Agenda       | `/api/v1/agendas`      | `GET ?page=&pageSize=` (paged list); `GET/PUT/DELETE /{id}/photo` (avatar, upload, remove); `PATCH /{id}` |
 | Location     | `/api/v1/locations`    | —                                                                   |
 | Profile      | `/api/v1/profiles`     | —                                                                   |
 | User         | `/api/v1/users`        | `PUT /{id}/password` (`UserService.changePassword()`), `PATCH /{id}` |
@@ -155,6 +158,13 @@ The frontend calls `${environment.HOST}/api/v1/<resource>`. Every resource expos
 
 The backend's OpenAPI document at `http://localhost:5300/openapi/v1.json` is the source of truth for
 field names and types (also browsable at `/scalar`).
+
+Agenda list:
+
+- `GET /agendas?page=1&pageSize=10` returns `{ data, page, pageSize, totalRecords, totalPages }`, ordered by
+  full name. `page` starts at 1 and `pageSize` is at most 100. An empty list is a `200`, not a `404`.
+- The endpoint cannot search, filter or sort. While a search or quick filter is active, the frontend loads
+  every contact in pages of 100 and filters them in the browser. The Agenda table has no sortable columns.
 
 Agenda photos:
 
@@ -229,7 +239,8 @@ ng test
 ```
 
 Unit tests run with Vitest in jsdom. They cover the generic HTTP service (URLs and methods), the CRUD store
-(404 → empty list, reload after mutations), the Agenda read → write mapper and photo validation, the
+(404 → empty list, reload after mutations), the paged store (page and size changes, errors, page past the
+end), the Agenda search across pages and its page size in cards and table, the data table, the Agenda read → write mapper and photo validation, the
 Agenda photo endpoints and store operations, the photo field (validation, preview, remove / undo), form
 dialogs (validation and submit payload for Location, User and Agenda, including the contact → photo
 save order), the Location page and the app shell.

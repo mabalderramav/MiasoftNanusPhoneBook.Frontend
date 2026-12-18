@@ -1,12 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCardModule } from '@angular/material/card';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
+import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { Agenda } from '../../model/agenda';
+import { Agenda, AGENDA_FILTER_ALL, AGENDA_FILTER_ENABLED } from '../../model/agenda';
+import { PAGE_SIZE_OPTIONS } from '../../model/paged-response';
 import { AgendaStore } from '../../store/agenda.store';
 import { LocationStore } from '../../store/location.store';
 import { WorkAreaStore } from '../../store/work-area.store';
@@ -21,8 +23,6 @@ import { AgendaFormDialogComponent } from './agenda-form/agenda-form-dialog.comp
 export type AgendaView = 'cards' | 'table';
 
 const VIEW_STORAGE_KEY = 'pb.agenda.view';
-const ALL = 'all';
-const ENABLED = 'enabled';
 
 function readStoredView(): AgendaView {
   try {
@@ -38,29 +38,9 @@ export function telHref(number: string | null | undefined): string | null {
   return dialable ? `tel:${dialable}` : null;
 }
 
-/** Text searched by the agenda search box. */
-export function agendaSearchText(entry: Agenda): string {
-  return [
-    entry.code,
-    entry.fullName,
-    entry.email,
-    entry.directLine,
-    entry.internal,
-    entry.corporate,
-    entry.directAccess,
-    entry.workstation?.name,
-    entry.workstation?.code,
-    entry.location?.code,
-    entry.userCreated?.userName,
-  ]
-    .filter((part) => !!part)
-    .join(' ')
-    .toLowerCase();
-}
-
 /**
  * Agenda (phone directory): cards or table on desktop, a compact call list on phones, with
- * search and quick filters by location and enabled state.
+ * search and quick filters by location and enabled state. The three layouts share one paginator.
  */
 @Component({
   selector: 'app-agenda',
@@ -72,6 +52,7 @@ export function agendaSearchText(entry: Agenda): string {
     MatCardModule,
     MatChipsModule,
     MatIconModule,
+    MatPaginatorModule,
     MatProgressBarModule,
     AvatarComponent,
     DataTableComponent,
@@ -83,6 +64,7 @@ export function agendaSearchText(entry: Agenda): string {
 })
 export class AgendaComponent extends CrudPage<Agenda> {
   protected readonly store = inject(AgendaStore);
+  protected override query = this.store.$query;
   protected readonly locations = inject(LocationStore);
   private readonly workAreas = inject(WorkAreaStore);
   protected readonly formDialog = AgendaFormDialogComponent;
@@ -90,31 +72,10 @@ export class AgendaComponent extends CrudPage<Agenda> {
 
   protected readonly $isPhone = inject(ViewportService).$isPhone;
   protected readonly $view = signal<AgendaView>(readStoredView());
-  /** Quick filter: 'all', 'enabled' or a location id. */
-  protected readonly $chip = signal<string>(ALL);
-  protected readonly ALL = ALL;
-  protected readonly ENABLED = ENABLED;
+  protected readonly ALL = AGENDA_FILTER_ALL;
+  protected readonly ENABLED = AGENDA_FILTER_ENABLED;
+  protected readonly pageSizeOptions = PAGE_SIZE_OPTIONS;
   protected readonly telHref = telHref;
-
-  /** Entries that pass the quick filter (the table applies the search itself). */
-  protected readonly $chipFiltered = computed(() => {
-    const chip = this.$chip();
-    const items = this.store.$items();
-    if (chip === ALL) {
-      return items;
-    }
-    if (chip === ENABLED) {
-      return items.filter((entry) => entry.enabled);
-    }
-    return items.filter((entry) => entry.location?.id === chip);
-  });
-
-  /** Entries that pass the quick filter and the search (cards and phone list). */
-  protected readonly $filtered = computed(() => {
-    const query = this.query().trim().toLowerCase();
-    const items = this.$chipFiltered();
-    return query ? items.filter((entry) => agendaSearchText(entry).includes(query)) : items;
-  });
 
   protected readonly columns: TableColumn<Agenda>[] = [
     {
@@ -156,7 +117,7 @@ export class AgendaComponent extends CrudPage<Agenda> {
   }
 
   protected setChip(value: string | undefined) {
-    this.$chip.set(value || ALL);
+    this.store.$chip.set(value || AGENDA_FILTER_ALL);
   }
 
   protected photoUrl(entry: Agenda): string | null {

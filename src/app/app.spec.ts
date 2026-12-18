@@ -24,7 +24,13 @@ describe('App', () => {
     // The shell loads every store for the navigation counts.
     TestBed.inject(HttpTestingController)
       .match(() => true)
-      .forEach((request) => request.flush([]));
+      .forEach((request) =>
+        request.flush(
+          request.request.url.endsWith('/agendas')
+            ? { data: [], page: 1, pageSize: 10, totalRecords: 102, totalPages: 11 }
+            : [],
+        ),
+      );
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
 
@@ -41,5 +47,7 @@ describe('App', () => {
       { href: '/work-areas', label: 'Work areas' },
       { href: '/workstations', label: 'Workstations' },
     ]);
+    // Agenda counts every contact, not only the ones of the loaded page.
+    expect(element.querySelector('a[href="/agenda"] .count')?.textContent).toBe('102');
   });
 });
