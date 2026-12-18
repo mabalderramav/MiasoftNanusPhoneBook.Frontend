@@ -30,24 +30,24 @@
 </mat-chip-listbox>
 
 @if ($isPhone() || $view() === 'cards') {
-  @if (store.$listLoading()) {
+  @if (store.$loading()) {
     <mat-progress-bar mode="indeterminate" aria-label="Loading" />
   }
-  @if (store.$listError(); as error) {
+  @if (store.$error(); as error) {
     <div class="error" role="alert">
       <mat-icon>error</mat-icon>
       <span>{{ error }}</span>
       <button matButton type="button" (click)="store.reload()">Retry</button>
     </div>
   }
-  @if (!store.$listLoading() && !store.$listError() && !store.$rows().length) {
+  @if (!store.$loading() && !store.$error() && !store.$items().length) {
     <p class="empty">{{ store.$count() ? 'No contacts match the current filters.' : 'No contacts yet.' }}</p>
   }
 }
 
 @if ($isPhone()) {
   <ul class="phone-list" aria-label="Contacts">
-    @for (entry of store.$rows(); track entry.id) {
+    @for (entry of store.$items(); track entry.id) {
       <li>
         <app-avatar [name]="entry.fullName" [imageUrl]="photoUrl(entry)" [size]="44" />
         <button type="button" class="phone-main" [attr.aria-label]="'Edit ' + entry.fullName" (click)="edit(entry)">
@@ -72,7 +72,7 @@
   </ul>
 } @else if ($view() === 'cards') {
   <div class="cards">
-    @for (entry of store.$rows(); track entry.id) {
+    @for (entry of store.$items(); track entry.id) {
       <mat-card appearance="outlined" class="card">
         <div class="card-head">
           <app-avatar [name]="entry.fullName" [imageUrl]="photoUrl(entry)" [size]="48" />
@@ -120,16 +120,18 @@
 } @else {
   <app-data-table
     label="Agenda"
-    [rows]="store.$rows()"
+    [rows]="store.$items()"
     [serverPaged]="true"
     [columns]="columns"
-    [filter]="query()"
-    [loading]="store.$listLoading()"
-    [error]="store.$listError()"
+    [filter]="store.$search()"
+    [sort]="store.$sort()"
+    [loading]="store.$loading()"
+    [error]="store.$error()"
     [rowLabel]="rowLabel"
     [minWidth]="1280"
     (edit)="edit($event)"
     (remove)="remove($event)"
+    (sortChange)="store.sort($event)"
     (retry)="store.reload()" />
 }
 
@@ -137,7 +139,7 @@
   <mat-paginator
     aria-label="Select page of contacts"
     [length]="store.$total()"
-    [pageIndex]="store.$currentPage() - 1"
+    [pageIndex]="store.$page() - 1"
     [pageSize]="store.$pageSize()"
     [pageSizeOptions]="pageSizeOptions"
     [showFirstLastButtons]="!$isPhone()"

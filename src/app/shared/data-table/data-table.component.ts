@@ -9,10 +9,11 @@ import {
 } from '@angular/core';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
-import { MatSort, MatSortModule } from '@angular/material/sort';
+import { MatSort, MatSortModule, Sort } from '@angular/material/sort';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { PageSort } from '../../model/paged-response';
 import { AvatarComponent } from '../avatar/avatar.component';
 
 /** How a column renders its value. */
@@ -20,6 +21,7 @@ export type ColumnKind = 'text' | 'code' | 'mono' | 'status' | 'person';
 
 /** Column definition for {@link DataTableComponent}. */
 export interface TableColumn<T> {
+  /** Unique name; also the `sortBy` of `sortChange`. */
   key: string;
   label: string;
   /** Display value; also used for sorting and filtering. */
@@ -35,7 +37,8 @@ export interface TableColumn<T> {
 
 /**
  * Generic MatTable with sorting, pagination, text filtering, an actions column and loading /
- * error / empty states. Rows must have a string `id`. Set `serverPaged` when the caller pages them.
+ * error / empty states. Rows must have a string `id`. Set `serverPaged` when the caller pages,
+ * filters and sorts them.
  */
 @Component({
   selector: 'app-data-table',
@@ -66,13 +69,18 @@ export class DataTableComponent<T extends { id: string }> {
   readonly rowLabel = input<(row: T) => string>((row) => row.id);
   /**
    * The rows are already one page, filtered and ordered by the caller. The table shows them as they
-   * are: no paginator, no sorting, and `filter` is only used in the empty text.
+   * are: no paginator, `filter` is only used in the empty text, and the headers emit `sortChange`
+   * instead of sorting.
    */
   readonly serverPaged = input(false);
+  /** Order shown in the headers when `serverPaged` is set. */
+  readonly sort = input<PageSort | undefined>(undefined);
 
   readonly edit = output<T>();
   readonly remove = output<T>();
   readonly retry = output<void>();
+  /** Order chosen in the headers. Only emitted when `serverPaged` is set. */
+  readonly sortChange = output<PageSort>();
 
   protected readonly dataSource = new MatTableDataSource<T>([]);
   protected readonly $paginator = viewChild(MatPaginator);
@@ -90,7 +98,8 @@ export class DataTableComponent<T extends { id: string }> {
 
     effect(() => {
       this.dataSource.paginator = this.$paginator() ?? null;
-      this.dataSource.sort = this.$sort() ?? null;
+      // Rows paged by the caller are already in order; sorting them again would mix two criteria.
+      this.dataSource.sort = this.serverPaged() ? null : (this.$sort() ?? null);
     });
     effect(() => {
       this.dataSource.data = this.rows();
@@ -99,5 +108,11 @@ export class DataTableComponent<T extends { id: string }> {
       this.dataSource.filter = this.serverPaged() ? '' : this.filter().trim().toLowerCase();
       this.dataSource.paginator?.firstPage();
     });
+  }
+
+  protected onSortChange({ active, direction }: Sort) {
+    if (this.serverPaged()) {
+      this.sortChange.emit({ sortBy: active, descending: direction === 'desc' });
+    }
   }
 }

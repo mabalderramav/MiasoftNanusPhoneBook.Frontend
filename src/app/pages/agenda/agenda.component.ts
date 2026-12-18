@@ -40,7 +40,8 @@ export function telHref(number: string | null | undefined): string | null {
 
 /**
  * Agenda (phone directory): cards or table on desktop, a compact call list on phones, with
- * search and quick filters by location and enabled state. The three layouts share one paginator.
+ * search and quick filters by location and enabled state. The three layouts share one paginator and
+ * one order, chosen in the table headers. The backend pages, searches, filters and sorts.
  */
 @Component({
   selector: 'app-agenda',
@@ -77,6 +78,7 @@ export class AgendaComponent extends CrudPage<Agenda> {
   protected readonly pageSizeOptions = PAGE_SIZE_OPTIONS;
   protected readonly telHref = telHref;
 
+  /** Each key is also a `sortBy` value of the backend, which answers 400 to an unknown one. */
   protected readonly columns: TableColumn<Agenda>[] = [
     {
       key: 'fullName',

@@ -3,8 +3,7 @@ import {
   AGENDA_FILTER_ALL,
   AGENDA_FILTER_ENABLED,
   AGENDA_PHOTO_MAX_BYTES,
-  agendaSearchText,
-  filterAgendas,
+  toAgendaFilters,
   toAgendaRequest,
   validateAgendaPhoto,
 } from './agenda';
@@ -21,7 +20,13 @@ const entry: Agenda = {
   internal: '1206',
   corporate: null,
   directAccess: '*1206',
-  workstation: { id: 'w1', code: 'WS-RRHH-01', name: 'HR Manager', description: null, workAreaId: 'wa1' },
+  workstation: {
+    id: 'w1',
+    code: 'WS-RRHH-01',
+    name: 'HR Manager',
+    description: null,
+    workAreaId: 'wa1',
+  },
   location: { id: 'l1', code: 'B-N-206', description: 'Floor 2' },
   userCreated: { id: 'u1', userName: 'mquispe', firstName: 'María', lastName: 'Quispe' },
 };
@@ -50,52 +55,24 @@ describe('Agenda mapping', () => {
     expect(telHref('')).toBeNull();
     expect(telHref(null)).toBeNull();
   });
-
-  it('searches across name, extension, workstation and location', () => {
-    const text = agendaSearchText(entry);
-    expect(text).toContain('ana gutiérrez');
-    expect(text).toContain('1206');
-    expect(text).toContain('hr manager');
-    expect(text).toContain('b-n-206');
-  });
 });
 
-describe('filterAgendas', () => {
-  const luis: Agenda = {
-    ...entry,
-    id: 'a2',
-    fullName: 'Luis Robles',
-    email: 'luis@example.com',
-    enabled: false,
-    internal: '3300',
-    directLine: null,
-    directAccess: null,
-    location: { id: 'l2', code: 'B-S-101', description: 'Floor 1' },
-  };
-  const items = [entry, luis];
-  const ids = (query: string, chip: string) =>
-    filterAgendas(items, query, chip).map((item) => item.id);
-
-  it('returns every entry, in order, without search or filter', () => {
-    expect(ids('', AGENDA_FILTER_ALL)).toEqual(['a1', 'a2']);
-    expect(ids('   ', AGENDA_FILTER_ALL)).toEqual(['a1', 'a2']);
+describe('toAgendaFilters', () => {
+  it('sends nothing without search or filter', () => {
+    expect(toAgendaFilters('', AGENDA_FILTER_ALL)).toEqual({});
   });
 
-  it('searches by name, email and extension, ignoring case and outer spaces', () => {
-    expect(ids(' ROBLES ', AGENDA_FILTER_ALL)).toEqual(['a2']);
-    expect(ids('ana@example', AGENDA_FILTER_ALL)).toEqual(['a1']);
-    expect(ids('3300', AGENDA_FILTER_ALL)).toEqual(['a2']);
+  it('sends the search text', () => {
+    expect(toAgendaFilters('rob', AGENDA_FILTER_ALL)).toEqual({ search: 'rob' });
   });
 
-  it('filters by enabled state and by location', () => {
-    expect(ids('', AGENDA_FILTER_ENABLED)).toEqual(['a1']);
-    expect(ids('', 'l2')).toEqual(['a2']);
-    expect(ids('', 'unknown')).toEqual([]);
+  it('sends the quick filter as enabled or as a location, never both', () => {
+    expect(toAgendaFilters('', AGENDA_FILTER_ENABLED)).toEqual({ enabled: true });
+    expect(toAgendaFilters('', 'l2')).toEqual({ locationId: 'l2' });
   });
 
-  it('applies the search and the filter together', () => {
-    expect(ids('robles', 'l2')).toEqual(['a2']);
-    expect(ids('robles', AGENDA_FILTER_ENABLED)).toEqual([]);
+  it('sends the search and the filter together', () => {
+    expect(toAgendaFilters('rob', 'l2')).toEqual({ search: 'rob', locationId: 'l2' });
   });
 });
 

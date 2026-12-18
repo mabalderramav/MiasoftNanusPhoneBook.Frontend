@@ -1,23 +1,23 @@
-import { computed, inject, linkedSignal, Service, signal } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { computed, debounced, inject, Service, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { AgendaService } from '../services/agenda.service';
 import {
   Agenda,
+  AGENDA_DEFAULT_SORT,
   AGENDA_FILTER_ALL,
   AgendaRequest,
-  filterAgendas,
   PhotoChange,
+  toAgendaFilters,
 } from '../model/agenda';
-import { httpErrorMessage } from '../shared/errors/http-error';
+import { PageFilters } from '../model/paged-response';
 import { PagedCrudStore } from './paged-crud.store';
 
+/** Time without typing before the search is sent. */
+export const SEARCH_DEBOUNCE_MS = 300;
+
 /**
- * Shared state for agenda entries: the current page, search and quick filter, plus the photo
- * operations.
- *
- * The backend cannot search or filter, so while a search or filter is active the store loads every
- * entry and filters and pages them here. Otherwise it only loads the current page.
+ * Shared state for agenda entries: the current page, search, quick filter and order, which the
+ * backend applies, plus the photo operations.
  */
 @Service()
 export class AgendaStore extends PagedCrudStore<Agenda, AgendaRequest> {
@@ -27,85 +27,26 @@ export class AgendaStore extends PagedCrudStore<Agenda, AgendaRequest> {
   readonly $query = signal('');
   /** Quick filter: `all`, `enabled` or a location id. */
   readonly $chip = signal<string>(AGENDA_FILTER_ALL);
-  private readonly $filtering = computed(
-    () => !!this.$query().trim() || this.$chip() !== AGENDA_FILTER_ALL,
+
+  /** `$query` once the user stops typing. Clearing it does not wait. */
+  private readonly typed = debounced(this.$query, (query) =>
+    query.trim()
+      ? new Promise<void>((resolve) => setTimeout(resolve, SEARCH_DEBOUNCE_MS))
+      : undefined,
   );
 
-  /** Every entry. Requested only while filtering (undefined params send no request). */
-  private readonly directory = rxResource({
-    params: () => this.$filtering() || undefined,
-    stream: () => this.agendaService.findAll(),
-  });
+  /** Text being searched, without outer spaces. */
+  readonly $search = computed(() => this.typed.value().trim());
 
-  private readonly $matches = computed(() =>
-    this.directory.hasValue()
-      ? filterAgendas(this.directory.value(), this.$query(), this.$chip())
-      : [],
-  );
-
-  /**
-   * Page of the matches; back to 1 when the search or the filter changes. `$page` is kept apart, so
-   * clearing the search returns to the page the user was on.
-   */
-  private readonly $matchesPage = linkedSignal({
-    source: () => [this.$query(), this.$chip()],
-    computation: () => 1,
-  });
-
-  /** Number of entries to page through: the matches while filtering, otherwise all of them. */
-  readonly $total = computed(() => (this.$filtering() ? this.$matches().length : this.$count()));
-
-  /** Page shown, starting at 1. */
-  readonly $currentPage = computed(() =>
-    this.$filtering()
-      ? Math.min(this.$matchesPage(), Math.max(Math.ceil(this.$total() / this.$pageSize()), 1))
-      : this.$page(),
-  );
-
-  /** Entries of the page shown. */
-  readonly $rows = computed(() => {
-    if (!this.$filtering()) {
-      return this.$items();
-    }
-    const start = (this.$currentPage() - 1) * this.$pageSize();
-    return this.$matches().slice(start, start + this.$pageSize());
-  });
-
-  /** True while the entries to show are loading. */
-  readonly $listLoading = computed(() =>
-    this.$filtering() ? this.directory.isLoading() : this.$loading(),
-  );
-
-  /** User-facing error of the entries to show, or undefined. */
-  readonly $listError = computed(() => {
-    if (!this.$filtering()) {
-      return this.$error();
-    }
-    const error = this.directory.error();
-    return error ? httpErrorMessage(error) : undefined;
-  });
+  private readonly $filters = computed(() => toAgendaFilters(this.$search(), this.$chip()));
 
   constructor() {
     super(inject(AgendaService));
+    this.sort(AGENDA_DEFAULT_SORT);
   }
 
-  /** Shows a page (starting at 1) of the entries or, while filtering, of the matches. */
-  override goTo(page: number, pageSize = this.$pageSize()) {
-    if (!this.$filtering()) {
-      super.goTo(page, pageSize);
-      return;
-    }
-    if (pageSize !== this.$pageSize()) {
-      // The page numbers of the unfiltered list are different with the new size.
-      super.goTo(1, pageSize);
-    }
-    this.$matchesPage.set(page);
-  }
-
-  /** Re-fetches the current page and, while filtering, every entry. */
-  override reload() {
-    super.reload();
-    this.directory.reload();
+  protected override filters(): PageFilters {
+    return this.$filters();
   }
 
   /** URL of an entry's photo (versioned by `imagePath`), or null when it has none. */

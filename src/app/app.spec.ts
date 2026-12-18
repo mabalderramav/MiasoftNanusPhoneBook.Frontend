@@ -3,6 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { App } from './app';
+import { AgendaStore } from './store/agenda.store';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -27,7 +28,7 @@ describe('App', () => {
       .forEach((request) =>
         request.flush(
           request.request.url.endsWith('/agendas')
-            ? { data: [], page: 1, pageSize: 10, totalRecords: 102, totalPages: 11 }
+            ? { data: [], page: 1, pageSize: 5, totalRecords: 102, totalPages: 21 }
             : [],
         ),
       );
@@ -48,6 +49,25 @@ describe('App', () => {
       { href: '/workstations', label: 'Workstations' },
     ]);
     // Agenda counts every contact, not only the ones of the loaded page.
-    expect(element.querySelector('a[href="/agenda"] .count')?.textContent).toBe('102');
+    const count = () => element.querySelector('a[href="/agenda"] .count')?.textContent;
+    expect(count()).toBe('102');
+
+    // A filter in the Agenda page does not change it.
+    TestBed.inject(AgendaStore).$chip.set('enabled');
+    TestBed.tick();
+    TestBed.inject(HttpTestingController)
+      .match(() => true)
+      .forEach((pending) =>
+        pending.flush({
+          data: [],
+          page: 1,
+          pageSize: 5,
+          totalRecords: pending.request.params.has('enabled') ? 91 : 102,
+          totalPages: 21,
+        }),
+      );
+    await fixture.whenStable();
+    expect(TestBed.inject(AgendaStore).$total()).toBe(91);
+    expect(count()).toBe('102');
   });
 });

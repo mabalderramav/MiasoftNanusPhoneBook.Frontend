@@ -16,14 +16,16 @@
       mat-table
       [dataSource]="dataSource"
       matSort
+      [matSortActive]="sort()?.sortBy ?? ''"
+      [matSortDirection]="sort() ? (sort()?.descending ? 'desc' : 'asc') : ''"
+      [matSortDisableClear]="serverPaged()"
+      (matSortChange)="onSortChange($event)"
       [attr.aria-label]="label()"
       [style.min-width.px]="minWidth()"
     >
       @for (column of columns(); track column.key) {
         <ng-container [matColumnDef]="column.key">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header [disabled]="serverPaged()">
-            {{ column.label }}
-          </th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ column.label }}</th>
           <td mat-cell *matCellDef="let row">
             @switch (column.kind) {
               @case ('code') {
